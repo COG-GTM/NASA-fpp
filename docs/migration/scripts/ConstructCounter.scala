@@ -216,6 +216,7 @@ object ConstructCounter {
         case d: Defn.Trait =>
           inc("trait")
           if (d.mods.exists(_.is[Mod.Sealed])) inc("sealed_trait")
+          if (initNames(d.templ).size > 1) inc("multiple_mixins")
           d.templ.self.decltpe.foreach(_ => inc("self_type"))
         case d: Defn.Class =>
           if (d.mods.exists(_.is[Mod.Case])) inc("case_class") else inc("class")

@@ -33,7 +33,7 @@ Other,language_feature_import,2,0,0,2,,
 Other,lazy_val,72,0,0,72,Lazy<T>,low
 Other,macro_def,0,0,0,0,,
 Other,match_type,0,0,0,0,,
-Other,multiple_mixins,28,0,0,28,interfaces with default methods,medium
+Other,multiple_mixins,34,0,0,34,interfaces with default methods,medium
 Other,object,243,7,14,264,,
 Other,opaque_type,0,0,0,0,readonly record struct wrapper,low
 Other,override,853,0,0,853,,
