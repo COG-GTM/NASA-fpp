@@ -1,0 +1,77 @@
+category,construct,lib,lib-test,fpp,total,csharp_approach,migration_risk
+Futures / effects,effect_library_import,0,0,0,0,no equivalent for Cats Effect/ZIO/Akka semantics,high
+Futures / effects,effect_type_ref,0,0,0,0,Task<T>,high
+Futures / effects,future_or_ec_ref,0,0,0,0,Task<T> / async-await,medium
+Futures / effects,scala_concurrent_import,0,0,0,0,System.Threading.Tasks,medium
+Implicits / givens,extension_group,0,0,0,0,C# extension methods,low
+Implicits / givens,given_alias,0,0,0,0,Static abstract interface members,high
+Implicits / givens,given_instance,0,0,0,0,Static abstract interface members,high
+Implicits / givens,implicit_modifier,92,0,0,92,"Explicit parameters, DI, or static abstract interface members",high
+Implicits / givens,summon_or_implicitly,0,0,0,0,Explicit lookup,medium
+Implicits / givens,using_call_site,2,9,0,11,Explicit argument,low
+Implicits / givens,using_clause_param,2,0,0,2,Explicit parameter,medium
+Monadic code,either_type_ref,2,0,0,2,"Result<T, TError> (left payloads vary, e.g. Error or List[Symbol])",medium
+Monadic code,for_comprehension_yield,397,0,23,420,LINQ query / explicit Result chaining,high
+Monadic code,option_type_ref,352,0,15,367,Nullable reference types; nested Option[Option[T]] needs an explicit Option<T> type,low
+Monadic code,result_alias_type_ref,401,0,14,415,"Result<T, Error> type (hand-written or LanguageExt)",high
+Other,abstract_class,6,0,0,6,,
+Other,abstract_type_member,14,0,0,14,,
+Other,by_name_param,3,0,0,3,Func<T> parameter,low
+Other,class,13,5,0,18,,
+Other,compiletime_import,1,0,0,1,,
+Other,existential_type,0,0,0,0,,
+Other,files_parse_failed,0,0,0,0,,
+Other,files_parsed,236,9,13,258,,
+Other,for_loop,0,0,0,0,,
+Other,function_type,128,0,3,131,,
+Other,given_decl,0,0,0,0,,
+Other,given_import,0,0,0,0,,
+Other,inline_modifier,5,0,0,5,[MethodImpl(AggressiveInlining)] / const,low
+Other,intersection_type,0,0,0,0,interface constraint,medium
+Other,lambda,539,23,54,616,,
+Other,language_feature_import,2,0,0,2,,
+Other,lazy_val,72,0,0,72,Lazy<T>,low
+Other,macro_def,0,0,0,0,,
+Other,match_type,0,0,0,0,,
+Other,multiple_mixins,34,0,0,34,interfaces with default methods; stacked `super` calls (trait linearization) need explicit delegation,medium
+Other,object,243,7,14,264,,
+Other,opaque_type,0,0,0,0,readonly record struct wrapper,low
+Other,override,853,0,0,853,,
+Other,pattern_binder,34,0,0,34,,
+Other,placeholder_lambda,322,4,21,347,,
+Other,return,5,0,0,5,,
+Other,self_type,0,0,0,0,no equivalent,high
+Other,string_interpolation,1194,25,3,1222,,
+Other,structural_refinement,0,0,0,0,,
+Other,tailrec_annotation,12,0,0,12,loop rewrite (no guaranteed TCO in C#),medium
+Other,throw,41,0,1,42,,
+Other,trait,116,0,1,117,,
+Other,try,3,0,1,4,,
+Other,tuple_literal,470,164,1,635,ValueTuple,low
+Other,tuple_type,106,4,0,110,,
+Other,type_alias,97,0,0,97,,
+Other,type_lambda,0,0,0,0,,
+Other,union_type,11,0,0,11,no equivalent (C# has no union types),high
+Other,var,30,0,0,30,,
+Other,varargs_splice,1,0,0,1,,
+Other,variance_annotation,1,0,0,1,,
+Other,xml_literal,0,0,0,0,XElement construction,low
+Pattern matching,case_on_sealed_family_member,1023,0,36,1059,type/positional pattern on record,high
+Pattern matching,custom_extractor_unapply,0,0,0,0,Deconstruct method,medium
+Pattern matching,extractor_pattern,1177,42,18,1237,positional pattern (Deconstruct),medium
+Pattern matching,match_case_clause,2354,27,108,2489,switch arm,medium
+Pattern matching,match_expression,786,13,38,837,switch expression,medium
+Pattern matching,match_on_sealed_family,316,0,8,324,switch on record hierarchy (no compiler exhaustiveness check),high
+Pattern matching,match_on_sealed_family_nested_only,60,6,0,66,"switch on a container (Option, tuple) with nested record patterns",medium
+Pattern matching,partial_function_literal,271,0,1,272,lambda + switch expression,medium
+Sealed ADTs,case_class,573,0,13,586,record / record struct,low
+Sealed ADTs,case_object,174,0,2,176,singleton record or enum member,low
+Sealed ADTs,enum,3,0,0,3,enum or abstract record hierarchy,low
+Sealed ADTs,enum_case,141,0,0,141,enum member / derived record,low
+Sealed ADTs,sealed_class,0,0,0,0,abstract record + sealed derived records,medium
+Sealed ADTs,sealed_family_types,779,0,3,782,Type count in sealed hierarchies (records to write),medium
+Sealed ADTs,sealed_trait,82,0,1,83,abstract record + sealed derived records,medium
+Type classes,circe_derive_call,16,0,0,16,JsonConverter<T> / source-generated context,medium
+Type classes,circe_generic_derivation_import,6,0,0,6,JsonSerializerContext source generation,medium
+Type classes,context_bound,3,0,0,3,Generic constraint on static abstract interface,high
+Type classes,higher_kinded_type_param,0,0,0,0,no equivalent (no HKT in C#),high
