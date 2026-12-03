@@ -22,7 +22,7 @@ The same data is in CSV next to this file:
 <!-- END GENERATED: findings -->
 
 <!-- BEGIN GENERATED: provenance -->
-- Commit analysed: `2c1d9a8366d99a60af9d3b91d64584f98000bfa2`
+- Commit analysed: `124cd2127804c40b103892595b5af9d56690b190`
 - sbt projects reported by `sbt projects`: `fpp`, `lib`, `root`
 - Tools: sbt 1.10.11, cloc 1.90, git 2.34.1, scalameta 4.9.9 (Scala 3 dialect)
 <!-- END GENERATED: provenance -->
@@ -34,8 +34,8 @@ The same data is in CSV next to this file:
 | root | root | compiler | aggregates: lib, fpp (no sources; inherits shared libraryDependencies) | 0 | 0 | 0 | 0 | 35 | 37 | 5 | 2025-09-04 |
 | lib | lib | compiler/lib |  | 236 | 35344 | 9 | 1631 | 41223 | 2737 | 23 | 2026-01-13 |
 | fpp | fpp | compiler/tools/fpp | lib | 13 | 1173 | 0 | 0 | 1173 | 4 | 1 | 2025-09-04 |
-| fpp-tool-test-harnesses | (not an sbt project) | compiler/tools/fpp-* |  | 0 | 0 | 0 | 0 | 401442 | 2161 | 21 | 2026-01-13 |
-| python-launcher | (not an sbt project) | python |  | 0 | 0 | 0 | 0 | 24 | 1 | 1 | 2025-10-08 |
+| fpp-tool-test-harnesses | (not an sbt project) | compiler/tools/fpp-* | fpp (runs the installed fpp-* CLI wrappers) | 0 | 0 | 0 | 0 | 401442 | 2161 | 21 | 2026-01-13 |
+| python-launcher | (not an sbt project) | python | fpp (packaged binary or JAR) | 0 | 0 | 0 | 0 | 24 | 1 | 1 | 2025-10-08 |
 <!-- END GENERATED: modules -->
 
 ## Owners
@@ -202,7 +202,8 @@ The same data is in CSV next to this file:
   commit history is short; blame still attributes the moved lines to their original authors.
 - **Libraries.** Direct = `libraryDependencies`; resolved = sbt `dependencyList` per project and configuration;
   "pulled in by" = depth-1 parents in `dependencyTree`. `root` declares the same libraries as `lib`/`fpp` (shared
-  `settings`) but has no sources. `build.sbt` declares `scala3-library` 3.1.2; eviction resolves it to 3.1.3.
+  `settings`) but has no sources. `build.sbt` declares `scala3-library` 3.1.2; eviction resolves it to 3.1.3. sbt's `dependencyList`/`dependencyTree` omit the Scala 2.13
+  `scala-library` that `scala3-library` needs at runtime; it is covered by the `scala3-library` ("no equivalent") row.
   "Files importing" = Scala files with at least one `import` of that library's packages (scalameta).
 - **Constructs.** `ConstructCounter.scala` parses every main/test Scala file with scalameta's Scala 3 dialect
   (file and parse-failure counts are the `files_parsed` / `files_parse_failed` rows above) and counts AST nodes, so string or comment matches are excluded.

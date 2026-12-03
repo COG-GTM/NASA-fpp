@@ -21,6 +21,7 @@ import json
 import os
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -31,6 +32,8 @@ from pathlib import Path
 SCRIPT_DIR = Path(__file__).resolve().parent
 OUT_DIR = SCRIPT_DIR.parent
 RAW_DIR = OUT_DIR / "raw"
+# sbt captures go here first and are copied to RAW_DIR only after every output is generated.
+STAGE_DIR = Path(tempfile.mkdtemp(prefix="inventory-raw-"))
 REPO = SCRIPT_DIR.parents[2]
 COMPILER = REPO / "compiler"
 DOC = OUT_DIR / "scala-to-dotnet-inventory.md"
@@ -68,7 +71,9 @@ DOTNET = {
     "circe-core": ("System.Text.Json", "partial",
                    "Encoder/Decoder type classes -> JsonConverter<T>; Json AST -> JsonNode."),
     "circe-generic": ("System.Text.Json source generator + [JsonPolymorphic]/[JsonDerivedType]", "partial",
-                      "Compile-time derivation for sealed ADTs needs explicit attributes or hand-written converters per hierarchy."),
+                      "Compile-time derivation for sealed ADTs. Circe wraps each variant as {\"Variant\": {...}} (see fpp-to-json "
+                      "fixtures); [JsonPolymorphic] uses a discriminator property instead, so keeping the JSON shape needs "
+                      "hand-written converters per hierarchy."),
     "circe-parser": ("System.Text.Json (JsonDocument / JsonNode.Parse)", "direct", ""),
     "circe-jawn": ("System.Text.Json (Utf8JsonReader)", "direct", "Transitive (circe-parser backend); no direct use."),
     "circe-numbers": ("System.Decimal / System.Numerics.BigInteger", "direct", "Transitive; no direct use."),
@@ -160,7 +165,6 @@ def tracked(paths, exclude=(), suffix=None):
 
 # ---------------------------------------------------------------- sbt
 def sbt_inventory():
-    RAW_DIR.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         plugin = Path(tmp) / "plugins.sbt"
         plugin.write_text("addDependencyTreePlugin\n")
@@ -172,14 +176,15 @@ def sbt_inventory():
         for proj in SBT_PROJECTS:
             for cfg in ("Compile", "Test"):
                 stem = f"{proj}-{cfg.lower()}"
-                cmds.append(f"{proj}/{cfg}/dependencyList/toFile {RAW_DIR}/dependency-list-{stem}.txt -f")
-                cmds.append(f"{proj}/{cfg}/dependencyTree/toFile {RAW_DIR}/dependency-tree-{stem}.txt -f")
+                cmds.append(f"{proj}/{cfg}/dependencyList/toFile {STAGE_DIR}/dependency-list-{stem}.txt -f")
+                cmds.append(f"{proj}/{cfg}/dependencyTree/toFile {STAGE_DIR}/dependency-tree-{stem}.txt -f")
         cmds += ["reload plugins", "show libraryDependencies"]
         out = run([SBT, "-batch", "-no-colors", *SBT_EXTRA, f"--addPluginSbtFile={plugin}", *cmds], cwd=COMPILER)
     out = "\n".join(l for l in out.splitlines() if not l.startswith("NOTE:"))
-    stable = [l for l in out.splitlines()
+    stable = [l.replace(str(STAGE_DIR), "docs/migration/raw").replace(str(REPO) + "/", "")
+              for l in out.splitlines()
               if l.startswith("[") and not l.startswith("[success] Total time")]
-    (RAW_DIR / "sbt-settings.txt").write_text("\n".join(stable) + "\n")
+    (STAGE_DIR / "sbt-settings.txt").write_text("\n".join(stable) + "\n")
     return out
 
 
@@ -212,14 +217,14 @@ def external(deps):
 
 
 def read_dep_list(stem):
-    return [l.strip() for l in (RAW_DIR / f"dependency-list-{stem}.txt").read_text().splitlines() if l.strip()]
+    return [l.strip() for l in (STAGE_DIR / f"dependency-list-{stem}.txt").read_text().splitlines() if l.strip()]
 
 
 def parse_tree_parents(stem):
     """Map artifact -> set of direct (depth-1) dependencies that pull it in."""
     parents = defaultdict(set)
     top = None
-    for l in (RAW_DIR / f"dependency-tree-{stem}.txt").read_text().splitlines():
+    for l in (STAGE_DIR / f"dependency-tree-{stem}.txt").read_text().splitlines():
         m = re.match(r"^((?:  |\| )*)\+-([^ ]+)", l)
         if not m:
             continue
@@ -343,6 +348,7 @@ def main():
     sha = run(["git", "rev-parse", "HEAD"]).strip()
     if run(["git", "status", "--porcelain", "--untracked-files=no", "--", "compiler", "python"]).strip():
         sha += " (with uncommitted changes under compiler/ or python/)"
+    check_markers()
     sbt_out = sbt_inventory()
     projects, groups = parse_sbt(sbt_out)
     proj_deps = {"lib": [], "fpp": []}
@@ -385,7 +391,11 @@ def main():
             "module": m["module"],
             "sbt_project": proj or "(not an sbt project)",
             "base_dir": m["base_dir"],
-            "depends_on_projects": {"root": "aggregates: lib, fpp (no sources; inherits shared libraryDependencies)", "fpp": "lib"}.get(proj, ""),
+            "depends_on_projects": {
+                "root": "aggregates: lib, fpp (no sources; inherits shared libraryDependencies)", "fpp": "lib",
+                "fpp-tool-test-harnesses": "fpp (runs the installed fpp-* CLI wrappers)",
+                "python-launcher": "fpp (packaged binary or JAR)",
+            }.get(m["module"], ""),
             "tracked_files": len(all_files),
             "code_loc_all_languages": loc_all.get("SUM", {}).get("code", 0),
             "scala_files_main": loc_main.get("nFiles", 0),
@@ -483,6 +493,7 @@ def main():
         "scalameta": re.search(r"scalameta:([\d.]+)", (SCRIPT_DIR / "ConstructCounter.scala").read_text()).group(1),
     }
     update_doc(sha, projects, module_rows, library_out, construct_out, mods, tool_versions)
+    shutil.copytree(STAGE_DIR, RAW_DIR, dirs_exist_ok=True)
     print(f"analysed {sha}; sbt projects: {projects}")
 
 
@@ -539,6 +550,17 @@ def findings(projects, module_rows, library_out, construct_out):
         f"{t.get('using_clause_param', 0):,} `using` parameter clauses, {t.get('using_call_site', 0):,} explicit "
         f"`using` arguments, {givens:,} `given` definitions; {t.get('circe_derive_call', 0):,} Circe derivation calls.",
     ])
+
+
+DOC_BLOCKS = ("findings", "provenance", "modules", "owners", "module-libs", "libraries", "constructs",
+              "constructs-other")
+
+
+def check_markers():
+    text = DOC.read_text()
+    for name in DOC_BLOCKS:
+        if f"<!-- BEGIN GENERATED: {name} -->" not in text or f"<!-- END GENERATED: {name} -->" not in text:
+            sys.exit(f"marker for '{name}' missing in {DOC}")
 
 
 def update_doc(sha, projects, module_rows, library_out, construct_out, mods, tool_versions):
