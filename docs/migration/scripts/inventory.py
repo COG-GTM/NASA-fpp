@@ -93,7 +93,9 @@ DOTNET = {
                       "Scala 2.13 stdlib, required by scala3-library."),
     "scalatest": ("xUnit + FluentAssertions", "direct", "AnyFlatSpec-style specs -> [Fact]/[Theory]."),
     "scalactic": ("FluentAssertions", "direct", "Transitive via scalatest."),
-    "sbt-assembly": ("dotnet publish -p:PublishSingleFile=true", "direct", "Build plugin (project/assembly.sbt); auto-enabled on every project (trigger = allRequirements). compiler/install assembles the fpp jar."),
+    "sbt-assembly": ("dotnet publish -p:PublishSingleFile=true", "direct", "Build plugin (project/assembly.sbt); auto-enabled on every project (trigger = allRequirements). compiler/install assembles the fpp jars, "
+                     "which GraalVM native-image (.github/actions/build-native-images), the Java wheel (.github/workflows/native-build.yml) "
+                     "and the Python launcher's `java -jar` fallback consume. Those steps move to `dotnet publish` (single-file or NativeAOT) output."),
 }
 SCALATEST_MODULE = re.compile(r"^scalatest-")
 IMPORT_TO_ARTIFACT = [

@@ -22,7 +22,7 @@ The same data is in CSV next to this file:
 <!-- END GENERATED: findings -->
 
 <!-- BEGIN GENERATED: provenance -->
-- Commit analysed: `5b2f884783d6df7190247c74a301543dd1ee506a`
+- Commit analysed: `e0b76fedd46f9eaaa1f5ff65971030c90ae5c9f5`
 - sbt projects reported by `sbt projects`: `fpp`, `lib`, `root`
 - Tools: sbt 1.10.11, cloc 1.90, git 2.34.1, scalameta 4.9.9 (Scala 3 dialect)
 <!-- END GENERATED: provenance -->
