@@ -16,6 +16,7 @@ Environment:
   SCALA_CLI       scala-cli launcher (default: scala-cli)
 """
 
+import atexit
 import csv
 import json
 import os
@@ -34,6 +35,7 @@ OUT_DIR = SCRIPT_DIR.parent
 RAW_DIR = OUT_DIR / "raw"
 # sbt captures go here first and are copied to RAW_DIR only after every output is generated.
 STAGE_DIR = Path(tempfile.mkdtemp(prefix="inventory-raw-"))
+atexit.register(shutil.rmtree, STAGE_DIR, ignore_errors=True)
 REPO = SCRIPT_DIR.parents[2]
 COMPILER = REPO / "compiler"
 DOC = OUT_DIR / "scala-to-dotnet-inventory.md"
