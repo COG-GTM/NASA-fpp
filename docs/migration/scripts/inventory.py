@@ -134,7 +134,7 @@ CONSTRUCT_NOTES = {
     "custom_extractor_unapply": ("Pattern matching", "Deconstruct method", "medium"),
     "for_comprehension_yield": ("Monadic code", "LINQ query / explicit Result chaining", "high"),
     "result_alias_type_ref": ("Monadic code", "Result<T, Error> type (hand-written or LanguageExt)", "high"),
-    "either_type_ref": ("Monadic code", "Result<T, Error>", "medium"),
+    "either_type_ref": ("Monadic code", "Result<T, TError> (left payloads vary, e.g. Error or List[Symbol])", "medium"),
     "option_type_ref": ("Monadic code", "Nullable reference types; nested Option[Option[T]] needs an explicit Option<T> type", "low"),
     "future_or_ec_ref": ("Futures / effects", "Task<T> / async-await", "medium"),
     "effect_type_ref": ("Futures / effects", "Task<T>", "high"),

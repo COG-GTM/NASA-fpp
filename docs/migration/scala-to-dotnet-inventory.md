@@ -22,7 +22,7 @@ The same data is in CSV next to this file:
 <!-- END GENERATED: findings -->
 
 <!-- BEGIN GENERATED: provenance -->
-- Commit analysed: `c5cf43ec7fc51550c5fc5088c661d595aa562ad6`
+- Commit analysed: `d32c3a489d19f8b234e181f8ca9caf6bcbdda97d`
 - sbt projects reported by `sbt projects`: `fpp`, `lib`, `root`
 - Tools: sbt 1.10.11, cloc 1.90, git 2.34.1, scalameta 4.9.9 (Scala 3 dialect)
 <!-- END GENERATED: provenance -->
@@ -110,7 +110,7 @@ The same data is in CSV next to this file:
 | Implicits / givens | summon_or_implicitly | 0 | 0 | 0 | 0 | Explicit lookup | medium |
 | Implicits / givens | using_call_site | 2 | 9 | 0 | 11 | Explicit argument | low |
 | Implicits / givens | using_clause_param | 2 | 0 | 0 | 2 | Explicit parameter | medium |
-| Monadic code | either_type_ref | 2 | 0 | 0 | 2 | Result&lt;T, Error&gt; | medium |
+| Monadic code | either_type_ref | 2 | 0 | 0 | 2 | Result&lt;T, TError&gt; (left payloads vary, e.g. Error or List[Symbol]) | medium |
 | Monadic code | for_comprehension_yield | 397 | 0 | 23 | 420 | LINQ query / explicit Result chaining | high |
 | Monadic code | option_type_ref | 352 | 0 | 15 | 367 | Nullable reference types; nested Option[Option[T]] needs an explicit Option&lt;T&gt; type | low |
 | Monadic code | result_alias_type_ref | 401 | 0 | 14 | 415 | Result&lt;T, Error&gt; type (hand-written or LanguageExt) | high |
