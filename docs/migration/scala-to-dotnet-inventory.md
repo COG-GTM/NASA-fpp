@@ -199,7 +199,8 @@ The same data is in CSV next to this file:
   when they share a name or email in history. "By current lines" is `git blame -w HEAD` over the module's Scala files
   (for `root`: the tracked `build.sbt` and `project/` files).
   The `fpp` tools were moved into `compiler/tools/fpp` in one commit on 2025-09-04 ("Unify all FPP tools"), so its
-  commit history is short; blame still attributes the moved lines to their original authors.
+  commit history also counts the old per-tool `compiler/tools/fpp-*/src` and `build.sbt` paths (from 2020), and those
+  commits are left out of the test-harness history. Blame still attributes the moved lines to their original authors.
 - **Libraries.** Direct = `libraryDependencies`; resolved = sbt `dependencyList` per project and configuration;
   "pulled in by" = depth-1 parents in `dependencyTree`. `root` declares the same libraries as `lib`/`fpp` (shared
   `settings`) but has no sources. `build.sbt` declares `scala3-library` 3.1.2; eviction resolves it to 3.1.3. sbt's `dependencyList`/`dependencyTree` omit the Scala 2.13
