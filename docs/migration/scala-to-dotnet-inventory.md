@@ -1,0 +1,224 @@
+# FPP compiler: Scala to .NET 8 inventory (SCN-2)
+
+Inventory of the Scala/sbt code in this repository, as input to the Scala to .NET 8 / C# migration plan (SCN-1).
+All tables between `BEGIN GENERATED` / `END GENERATED` markers are written by
+[`scripts/inventory.py`](scripts/inventory.py) from tool output; nothing in them is estimated.
+The same data is in CSV next to this file:
+
+- [`scala-to-dotnet-modules.csv`](scala-to-dotnet-modules.csv): one row per module (LOC, owners, libraries, git stats)
+- [`scala-to-dotnet-libraries.csv`](scala-to-dotnet-libraries.csv): one row per resolved artifact with its .NET 8 mapping
+- [`scala-to-dotnet-constructs.csv`](scala-to-dotnet-constructs.csv): construct counts per module
+- [`scala-to-dotnet-imports.csv`](scala-to-dotnet-imports.csv): import references per module (used for "files importing")
+- [`raw/`](raw/): unedited sbt `dependencyList` / `dependencyTree` / settings output
+
+## Findings
+
+- **3 sbt projects**: `root` (aggregate only, no sources), `lib` (all compiler logic) and `fpp` (the single unified CLI, depends on `lib`).
+  `lib` holds 236 of the 249 main Scala files and 35,344 of the 36,517 main Scala LOC.
+- **7 direct libraries + 1 sbt plugin**, resolving to 28 artifacts. Every one has a .NET 8 mapping except the Scala
+  runtime (`scala3-library`) and Cats (`cats-core`, `cats-kernel`, pulled in by Circe only and never imported by FPP code).
+  The partial fits are Circe (type-class JSON codecs) and scala-parser-combinators (the FPP lexer/parser).
+- **No Futures or effect systems**: 0 `Future`/`ExecutionContext`/`scala.concurrent` references and 0 Cats Effect/ZIO/Akka imports.
+  Async/concurrency is not a migration concern for this codebase.
+- **The hard parts are ADTs and monadic error handling**: 83 sealed traits (456 types in sealed families), 299 `match`
+  expressions on a sealed family, 420 `for`/`yield` comprehensions and 415 references to the `Result` (`Either`) alias.
+  C# has no exhaustiveness check over record hierarchies and no `for` comprehension over `Either`.
+- **Implicits are light**: 92 `implicit` modifiers and 13 `using` clauses, 0 `given` instances; 16 Circe `deriveEncoder`/`deriveDecoder`-style calls.
+
+<!-- BEGIN GENERATED: provenance -->
+- Commit analysed: `ba9e54f2ed7a7e47ad165a5a18f067365b4e4ec3`
+- sbt projects reported by `sbt projects`: `fpp`, `lib`, `root`
+- Tools: sbt 1.10.11, cloc 1.90, git 2.34.1, scalameta 4.9.9 (Scala 3 dialect)
+<!-- END GENERATED: provenance -->
+
+## Modules
+<!-- BEGIN GENERATED: modules -->
+| Module | sbt project | Base dir | Project deps | Scala files (main) | Scala LOC (main) | Scala files (test) | Scala LOC (test) | LOC all languages | Commits | Authors | Last commit |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| root | root | compiler | aggregates: lib, fpp | 0 | 0 | 0 | 0 | 35 | 37 | 5 | 2025-09-04 |
+| lib | lib | compiler/lib |  | 236 | 35344 | 9 | 1631 | 41223 | 2737 | 23 | 2026-01-13 |
+| fpp | fpp | compiler/tools/fpp | lib | 13 | 1173 | 0 | 0 | 1173 | 4 | 1 | 2025-09-04 |
+| fpp-tool-test-harnesses | (not an sbt project) | compiler/tools/fpp-* |  | 0 | 0 | 0 | 0 | 400318 | 2161 | 21 | 2026-01-13 |
+| python-launcher | (not an sbt project) | python |  | 0 | 0 | 0 | 0 | 24 | 1 | 1 | 2025-10-08 |
+<!-- END GENERATED: modules -->
+
+## Owners
+<!-- BEGIN GENERATED: owners -->
+| Module | Top owners by commits (all time) | Top owners by current lines (git blame) |
+|---|---|---|
+| root | Rob Bocchino (25, 68%); Elliot Fayman (5, 14%); Nicolas Rouquette (3, 8%) | Rob Bocchino (31, 72%); Elliot Fayman (4, 9%); Andrei Tumbar (3, 7%) |
+| lib | Rob Bocchino (2014, 74%); Tiffany Chieu (202, 7%); Justine West (119, 4%) | Rob Bocchino (28272, 64%); Tiffany Chieu (7954, 18%); Andrei Tumbar (3856, 9%) |
+| fpp | Andrei Tumbar (4, 100%) | Rob Bocchino (885, 68%); Justine West (193, 15%); Andrei Tumbar (111, 8%) |
+| fpp-tool-test-harnesses | Rob Bocchino (1561, 72%); Andrei Tumbar (120, 6%); Tiffany Chieu (117, 5%) |  |
+| python-launcher | M Starch (1, 100%) |  |
+<!-- END GENERATED: owners -->
+
+## Libraries per module
+<!-- BEGIN GENERATED: module-libs -->
+| Module | Direct compile/plugin libraries | Direct test libraries | Resolved compile artifacts | Resolved test artifacts |
+|---|---|---|---|---|
+| root | org.scala-lang:scala-library:2.12.20:provided; com.eed3si9n:sbt-assembly:1.2.0 (e:sbtVersion=1.0, e:scalaVersion=2.12) |  |  |  |
+| lib | com.github.scopt:scopt:4.0.1; io.circe:circe-core:0.14.3; io.circe:circe-generic:0.14.3; io.circe:circe-parser:0.14.3; org.scala-lang.modules:scala-parser-combinators:2.1.1; org.scala-lang.modules:scala-xml:2.1.0 | org.scalatest:scalatest:3.2.12 | 13 | 29 |
+| fpp | com.github.scopt:scopt:4.0.1; io.circe:circe-core:0.14.3; io.circe:circe-generic:0.14.3; io.circe:circe-parser:0.14.3; org.scala-lang.modules:scala-parser-combinators:2.1.1; org.scala-lang.modules:scala-xml:2.1.0 | org.scalatest:scalatest:3.2.12 | 14 | 30 |
+| fpp-tool-test-harnesses |  |  |  |  |
+| python-launcher |  |  |  |  |
+<!-- END GENERATED: module-libs -->
+
+## Library to .NET mapping
+<!-- BEGIN GENERATED: libraries -->
+| Artifact | Version | Direct? | Scope | Pulled in by | Files importing | .NET 8 equivalent | Fit |
+|---|---|---|---|---|---|---|---|
+| sbt-assembly | 1.2.0 | direct | sbt plugin |  |  | dotnet publish -p:PublishSingleFile=true | direct |
+| scopt | 4.0.1 | direct | compile; test |  | fpp:13; lib:1 | System.CommandLine (NuGet) | direct |
+| circe-core | 0.14.3 | direct | compile; test | circe-generic; circe-parser | lib:11 | System.Text.Json | partial |
+| circe-generic | 0.14.3 | direct | compile; test |  | lib:6 | System.Text.Json source generator + [JsonPolymorphic]/[JsonDerivedType] | partial |
+| circe-parser | 0.14.3 | direct | compile; test |  |  | System.Text.Json (JsonDocument / JsonNode.Parse) | direct |
+| scala3-library | 3.1.3 | direct | compile; test | circe-core; circe-generic; circe-parser; scala-parser-combinators; scala-xml; scalatest; scopt |  | no equivalent (language runtime; BCL + System.Collections.Immutable cover the collections) | no equivalent |
+| scala-parser-combinators | 2.1.1 | direct | compile; test |  | lib:10 | Pidgin or Superpower (NuGet) | partial |
+| scala-xml | 2.1.0 | direct | compile; test | scalatest | lib:6 | System.Xml.Linq (LINQ to XML) | direct |
+| scalatest | 3.2.12 | direct | test |  | lib-test:5 | xUnit + FluentAssertions | direct |
+| circe-jawn | 0.14.3 | transitive | compile; test | circe-parser |  | System.Text.Json (Utf8JsonReader) | direct |
+| circe-numbers | 0.14.3 | transitive | compile; test | circe-core; circe-generic; circe-parser |  | System.Decimal / System.Numerics.BigInteger | direct |
+| scalactic | 3.2.12 | transitive | test | scalatest |  | FluentAssertions | direct |
+| scalatest-compatible | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct |
+| scalatest-core | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct |
+| scalatest-diagrams | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct |
+| scalatest-featurespec | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct |
+| scalatest-flatspec | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct |
+| scalatest-freespec | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct |
+| scalatest-funspec | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct |
+| scalatest-funsuite | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct |
+| scalatest-matchers-core | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct |
+| scalatest-mustmatchers | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct |
+| scalatest-propspec | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct |
+| scalatest-refspec | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct |
+| scalatest-shouldmatchers | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct |
+| scalatest-wordspec | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct |
+| cats-core | 2.8.0 | transitive | compile; test | circe-core; circe-generic; circe-parser |  | no equivalent (LanguageExt.Core is the nearest third-party option) | no equivalent |
+| cats-kernel | 2.8.0 | transitive | compile; test | circe-core; circe-generic; circe-parser |  | no equivalent (LanguageExt.Core is the nearest third-party option) | no equivalent |
+| jawn-parser | 1.4.0 | transitive | compile; test | circe-parser |  | System.Text.Json (Utf8JsonReader) | direct |
+<!-- END GENERATED: libraries -->
+
+## Scala-specific constructs per module
+<!-- BEGIN GENERATED: constructs -->
+| Category | Construct | lib | lib-test | fpp | Total | C# approach | Risk |
+|---|---|---|---|---|---|---|---|
+| Futures / effects | effect_library_import | 0 | 0 | 0 | 0 | no equivalent for Cats Effect/ZIO/Akka semantics | high |
+| Futures / effects | effect_type_ref | 0 | 0 | 0 | 0 | Task<T> | high |
+| Futures / effects | future_or_ec_ref | 0 | 0 | 0 | 0 | Task<T> / async-await | medium |
+| Futures / effects | scala_concurrent_import | 0 | 0 | 0 | 0 | System.Threading.Tasks | medium |
+| Implicits / givens | extension_group | 0 | 0 | 0 | 0 | C# extension methods | low |
+| Implicits / givens | given_alias | 0 | 0 | 0 | 0 | Static abstract interface members | high |
+| Implicits / givens | given_instance | 0 | 0 | 0 | 0 | Static abstract interface members | high |
+| Implicits / givens | implicit_modifier | 92 | 0 | 0 | 92 | Explicit parameters, DI, or static abstract interface members | high |
+| Implicits / givens | summon_or_implicitly | 0 | 0 | 0 | 0 | Explicit lookup | medium |
+| Implicits / givens | using_call_site | 0 | 0 | 0 | 0 | Explicit argument | low |
+| Implicits / givens | using_clause_param | 4 | 9 | 0 | 13 | Explicit parameter | medium |
+| Monadic code | either_type_ref | 2 | 0 | 0 | 2 | Result<T, Error> | medium |
+| Monadic code | for_comprehension_yield | 397 | 0 | 23 | 420 | LINQ query / explicit Result chaining | high |
+| Monadic code | option_type_ref | 352 | 0 | 15 | 367 | Nullable reference types | low |
+| Monadic code | result_alias_type_ref | 401 | 0 | 14 | 415 | Result<T, Error> type (hand-written or LanguageExt) | high |
+| Other | by_name_param | 3 | 0 | 0 | 3 | Func<T> parameter | low |
+| Other | inline_modifier | 5 | 0 | 0 | 5 | [MethodImpl(AggressiveInlining)] / const | low |
+| Other | intersection_type | 0 | 0 | 0 | 0 | interface constraint | medium |
+| Other | lazy_val | 72 | 0 | 0 | 72 | Lazy<T> | low |
+| Other | multiple_mixins | 28 | 0 | 0 | 28 | interfaces with default methods | medium |
+| Other | opaque_type | 0 | 0 | 0 | 0 | readonly record struct wrapper | low |
+| Other | self_type | 0 | 0 | 0 | 0 | no equivalent | high |
+| Other | tailrec_annotation | 12 | 0 | 0 | 12 | loop rewrite (no guaranteed TCO in C#) | medium |
+| Other | tuple_literal | 470 | 164 | 1 | 635 | ValueTuple | low |
+| Other | union_type | 0 | 0 | 0 | 0 | no equivalent (C# has no union types) | high |
+| Other | xml_literal | 0 | 0 | 0 | 0 | XElement construction | low |
+| Pattern matching | case_on_sealed_family_member | 885 | 0 | 2 | 887 | type/positional pattern on record | high |
+| Pattern matching | custom_extractor_unapply | 0 | 0 | 0 | 0 | Deconstruct method | medium |
+| Pattern matching | extractor_pattern | 962 | 36 | 18 | 1016 | positional pattern (Deconstruct) | medium |
+| Pattern matching | match_case_clause | 2354 | 27 | 108 | 2489 | switch arm | medium |
+| Pattern matching | match_expression | 786 | 13 | 38 | 837 | switch expression | medium |
+| Pattern matching | match_on_sealed_family | 298 | 0 | 1 | 299 | switch on record hierarchy (no compiler exhaustiveness check) | high |
+| Pattern matching | partial_function_literal | 271 | 0 | 1 | 272 | lambda + switch expression | medium |
+| Sealed ADTs | case_class | 573 | 0 | 13 | 586 | record / record struct | low |
+| Sealed ADTs | case_object | 174 | 0 | 2 | 176 | singleton record or enum member | low |
+| Sealed ADTs | enum | 3 | 0 | 0 | 3 | enum or abstract record hierarchy | low |
+| Sealed ADTs | enum_case | 141 | 0 | 0 | 141 | enum member / derived record | low |
+| Sealed ADTs | sealed_class | 0 | 0 | 0 | 0 | abstract record + sealed derived records | medium |
+| Sealed ADTs | sealed_family_types | 453 | 0 | 3 | 456 | Type count in sealed hierarchies (records to write) | medium |
+| Sealed ADTs | sealed_trait | 82 | 0 | 1 | 83 | abstract record + sealed derived records | medium |
+| Type classes | circe_derive_call | 16 | 0 | 0 | 16 | JsonConverter<T> / source-generated context | medium |
+| Type classes | circe_generic_derivation_import | 6 | 0 | 0 | 6 | JsonSerializerContext source generation | medium |
+| Type classes | context_bound | 3 | 0 | 0 | 3 | Generic constraint on static abstract interface | high |
+| Type classes | higher_kinded_type_param | 0 | 0 | 0 | 0 | no equivalent (no HKT in C#) | high |
+<!-- END GENERATED: constructs -->
+
+<details><summary>Other syntax counts</summary>
+
+<!-- BEGIN GENERATED: constructs-other -->
+| Construct | lib | lib-test | fpp | Total |
+|---|---|---|---|---|
+| abstract_class | 6 | 0 | 0 | 6 |
+| abstract_type_member | 14 | 0 | 0 | 14 |
+| class | 13 | 5 | 0 | 18 |
+| compiletime_import | 1 | 0 | 0 | 1 |
+| existential_type | 0 | 0 | 0 | 0 |
+| files_parse_failed | 0 | 0 | 0 | 0 |
+| files_parsed | 236 | 9 | 13 | 258 |
+| for_loop | 0 | 0 | 0 | 0 |
+| function_type | 128 | 0 | 3 | 131 |
+| given_decl | 0 | 0 | 0 | 0 |
+| given_import | 0 | 0 | 0 | 0 |
+| lambda | 539 | 23 | 54 | 616 |
+| language_feature_import | 2 | 0 | 0 | 2 |
+| macro_def | 0 | 0 | 0 | 0 |
+| match_type | 0 | 0 | 0 | 0 |
+| object | 243 | 7 | 14 | 264 |
+| override | 853 | 0 | 0 | 853 |
+| pattern_binder | 34 | 0 | 0 | 34 |
+| placeholder_lambda | 322 | 4 | 21 | 347 |
+| return | 5 | 0 | 0 | 5 |
+| string_interpolation | 1194 | 25 | 3 | 1222 |
+| structural_refinement | 0 | 0 | 0 | 0 |
+| throw | 41 | 0 | 1 | 42 |
+| trait | 116 | 0 | 1 | 117 |
+| try | 3 | 0 | 1 | 4 |
+| tuple_type | 106 | 4 | 0 | 110 |
+| type_alias | 97 | 0 | 0 | 97 |
+| type_lambda | 0 | 0 | 0 | 0 |
+| var | 30 | 0 | 0 | 30 |
+| varargs_splice | 1 | 0 | 0 | 1 |
+| variance_annotation | 1 | 0 | 0 | 1 |
+<!-- END GENERATED: constructs-other -->
+
+</details>
+
+## Method and caveats
+
+- **Modules.** `sbt projects` reports `root`, `lib`, `fpp`. Two non-sbt areas are listed for completeness:
+  `fpp-tool-test-harnesses` (`compiler/tools/fpp-*`: shell test drivers and checked-in reference outputs,
+  mostly generated C++) and `python-launcher` (`python/`). They contain no Scala.
+- **LOC.** `cloc` over `git ls-files` (tracked files only). "Scala LOC (main/test)" counts code lines only, excluding comments and blanks.
+  `lib` test Scala = `compiler/lib/src/test` (8 ScalaTest files, 492 tests pass under `sbt test`) plus
+  `compiler/lib/test/codegen/CppWriter/Main.scala`, a standalone driver run by shell scripts rather than sbt.
+- **Owners.** "By commits" is `git log --no-merges` on the module path; one person's different names/emails are merged
+  when they share a name or email in history. "By current lines" is `git blame -w HEAD` over the module's Scala files
+  (for `root`: the tracked `build.sbt` and `project/` files).
+  The `fpp` tools were moved into `compiler/tools/fpp` in one commit on 2025-09-04 ("Unify all FPP tools"), so its
+  commit history is short; blame still attributes the moved lines to their original authors.
+- **Libraries.** Direct = `libraryDependencies`; resolved = sbt `dependencyList` per project and configuration;
+  "pulled in by" = depth-1 parents in `dependencyTree`. `build.sbt` declares `scala3-library` 3.1.2; eviction resolves it to 3.1.3.
+  "Files importing" = Scala files with at least one `import` of that library's packages (scalameta).
+- **Constructs.** `ConstructCounter.scala` parses every main/test Scala file with scalameta's Scala 3 dialect
+  (258 files, 0 parse failures) and counts AST nodes, so string or comment matches are excluded.
+  `match_on_sealed_family` = a `match` whose case patterns name a type from a sealed family defined in this codebase.
+
+## How to reproduce
+
+Requires JDK 17, [sbt](https://www.scala-sbt.org/), [scala-cli](https://scala-cli.virtuslab.org/), `cloc` and `git` with full history (not a shallow clone).
+
+```sh
+python3 docs/migration/scripts/inventory.py
+# if Maven Central rate-limits, point sbt and coursier at a mirror, e.g.
+# SBT_EXTRA_ARGS="-Dsbt.repository.config=<repos-file> -Dsbt.override.build.repos=true" \
+# COURSIER_REPOSITORIES=https://maven-central.storage-download.googleapis.com/maven2 \
+# python3 docs/migration/scripts/inventory.py
+```
+
+The script regenerates every CSV, `raw/`, and the generated sections of this file in place.

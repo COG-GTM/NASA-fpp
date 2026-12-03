@@ -1,0 +1,44 @@
+[info] welcome to sbt 1.10.11 (Ubuntu Java 17.0.20.1)
+[info] loading project definition from /home/ubuntu/repos/NASA-fpp/compiler/project/project
+[info] loading settings for project compiler-build from assembly.sbt, plugins.sbt...
+[info] loading project definition from /home/ubuntu/repos/NASA-fpp/compiler/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to fpp-compiler (in build file:/home/ubuntu/repos/NASA-fpp/compiler/)
+[info] In file:/home/ubuntu/repos/NASA-fpp/compiler/
+[info] 	   fpp
+[info] 	   lib
+[info] 	 * root
+[info] * 
+[info] * gov.nasa.jpl:lib:0.1.0-SNAPSHOT
+[info] * org.scala-lang:scala3-library:3.1.2
+[info] * com.github.scopt:scopt:4.0.1
+[info] * io.circe:circe-core:0.14.3
+[info] * io.circe:circe-generic:0.14.3
+[info] * io.circe:circe-parser:0.14.3
+[info] * org.scala-lang.modules:scala-parser-combinators:2.1.1
+[info] * org.scala-lang.modules:scala-xml:2.1.0
+[info] * org.scalatest:scalatest:3.2.12:test
+[info] lib
+[info] * org.scala-lang:scala3-library:3.1.2
+[info] * com.github.scopt:scopt:4.0.1
+[info] * io.circe:circe-core:0.14.3
+[info] * io.circe:circe-generic:0.14.3
+[info] * io.circe:circe-parser:0.14.3
+[info] * org.scala-lang.modules:scala-parser-combinators:2.1.1
+[info] * org.scala-lang.modules:scala-xml:2.1.0
+[info] * org.scalatest:scalatest:3.2.12:test
+[info] Wrote dependencyList to '/home/ubuntu/repos/NASA-fpp/docs/migration/raw/dependency-list-lib-compile.txt'
+[info] Wrote dependencyTree to '/home/ubuntu/repos/NASA-fpp/docs/migration/raw/dependency-tree-lib-compile.txt'
+[info] Wrote dependencyList to '/home/ubuntu/repos/NASA-fpp/docs/migration/raw/dependency-list-lib-test.txt'
+[info] Wrote dependencyTree to '/home/ubuntu/repos/NASA-fpp/docs/migration/raw/dependency-tree-lib-test.txt'
+[info] Wrote dependencyList to '/home/ubuntu/repos/NASA-fpp/docs/migration/raw/dependency-list-fpp-compile.txt'
+[info] Wrote dependencyTree to '/home/ubuntu/repos/NASA-fpp/docs/migration/raw/dependency-tree-fpp-compile.txt'
+[info] Wrote dependencyList to '/home/ubuntu/repos/NASA-fpp/docs/migration/raw/dependency-list-fpp-test.txt'
+[info] Wrote dependencyTree to '/home/ubuntu/repos/NASA-fpp/docs/migration/raw/dependency-tree-fpp-test.txt'
+[info] welcome to sbt 1.10.11 (Ubuntu Java 17.0.20.1)
+[info] loading settings for project project-build from plugins.sbt...
+[info] loading project definition from /home/ubuntu/repos/NASA-fpp/compiler/project/project
+[info] loading settings for project project from assembly.sbt...
+[info] loading project definition from /home/ubuntu/repos/NASA-fpp/compiler/project
+[info] * org.scala-lang:scala-library:2.12.20:provided
+[info] * com.eed3si9n:sbt-assembly:1.2.0 (e:sbtVersion=1.0, e:scalaVersion=2.12)
