@@ -56,10 +56,12 @@ MODULES = [
      "test": ["compiler/lib/src/test", "compiler/lib/test"], "blame": None},
     {"module": "fpp", "sbt_project": "fpp", "base_dir": "compiler/tools/fpp",
      "paths": ["compiler/tools/fpp"], "main": ["compiler/tools/fpp/src/main"],
-     "test": [], "blame": None},
+     "test": [], "blame": None,
+     # Each CLI lived in compiler/tools/fpp-<tool>/src before it moved into compiler/tools/fpp.
+     "history_paths": ["compiler/tools/fpp", ":(glob)compiler/tools/fpp-*/src/**"]},
     {"module": "fpp-tool-test-harnesses", "sbt_project": "", "base_dir": "compiler/tools/fpp-*",
      "paths": ["compiler/tools"], "exclude": ["compiler/tools/fpp/"], "main": [], "test": [],
-     "blame": None},
+     "blame": None, "history_exclude": [r"compiler/tools/fpp/", r"compiler/tools/fpp-[^/]+/src/"]},
     {"module": "python-launcher", "sbt_project": "", "base_dir": "python",
      "paths": ["python"], "main": [], "test": [], "blame": None},
 ]
@@ -299,7 +301,7 @@ def git_history(ids, paths, exclude=()):
     for rec in run(args).split("\x1e")[1:]:
         head, *files = rec.strip().splitlines()
         files = [f for f in files if f]
-        if exclude and files and all(any(f.startswith(e) for e in exclude) for f in files):
+        if exclude and files and all(any(re.match(e, f) for e in exclude) for f in files):
             continue
         email, date = head.split("\x1f")
         commits[ids.name(email)] += 1
@@ -379,7 +381,7 @@ def main():
         loc_all = cloc(all_files)
         loc_main = cloc(main_scala).get("Scala", {})
         loc_test = cloc(test_scala).get("Scala", {})
-        commits, first, last = git_history(ids, m["paths"], excl)
+        commits, first, last = git_history(ids, m.get("history_paths", m["paths"]), m.get("history_exclude", excl))
         blame_targets = tracked(m["blame"]) if m["blame"] else (main_scala + test_scala)
         blame = git_blame(ids, blame_targets)
         if main_scala:
