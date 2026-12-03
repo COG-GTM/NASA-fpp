@@ -22,7 +22,7 @@ The same data is in CSV next to this file:
 <!-- END GENERATED: findings -->
 
 <!-- BEGIN GENERATED: provenance -->
-- Commit analysed: `e0b76fedd46f9eaaa1f5ff65971030c90ae5c9f5`
+- Commit analysed: `3c666f4b04440eb4410c2e18dc261beccb8f7024`
 - sbt projects reported by `sbt projects`: `fpp`, `lib`, `root`
 - Tools: sbt 1.10.11, cloc 1.90, git 2.34.1, scalameta 4.9.9 (Scala 3 dialect)
 <!-- END GENERATED: provenance -->
@@ -62,37 +62,37 @@ The same data is in CSV next to this file:
 
 ## Library to .NET mapping
 <!-- BEGIN GENERATED: libraries -->
-| Artifact | Version | Direct? | Scope | Pulled in by | Files importing | .NET 8 equivalent | Fit |
-|---|---|---|---|---|---|---|---|
-| sbt-assembly | 1.2.0 | direct | sbt plugin |  |  | dotnet publish -p:PublishSingleFile=true | direct |
-| scopt | 4.0.1 | direct | compile; test |  | fpp:13; lib:1 | System.CommandLine (NuGet) | direct |
-| circe-core | 0.14.3 | direct | compile; test | circe-generic; circe-parser | lib:6 | System.Text.Json | partial |
-| circe-generic | 0.14.3 | direct | compile; test |  | lib:3 | System.Text.Json source generator + [JsonPolymorphic]/[JsonDerivedType] | partial |
-| circe-parser | 0.14.3 | direct | compile; test |  |  | System.Text.Json (JsonDocument / JsonNode.Parse) | direct |
-| scala3-library | 3.1.3 | direct | compile; test | circe-core; circe-generic; circe-parser; scala-parser-combinators; scala-xml; scalatest; scopt |  | no equivalent (language runtime; BCL + System.Collections.Immutable cover the collections) | no equivalent |
-| scala-parser-combinators | 2.1.1 | direct | compile; test |  | lib:8 | Pidgin or Superpower (NuGet) | partial |
-| scala-xml | 2.1.0 | direct | compile; test | scalatest | lib:6 | System.Xml.Linq (LINQ to XML) | direct |
-| scalatest | 3.2.12 | direct | test |  |  | xUnit + FluentAssertions | direct |
-| circe-jawn | 0.14.3 | transitive | compile; test | circe-parser |  | System.Text.Json (Utf8JsonReader) | direct |
-| circe-numbers | 0.14.3 | transitive | compile; test | circe-core; circe-generic; circe-parser |  | System.Decimal / System.Numerics.BigInteger | direct |
-| scalactic | 3.2.12 | transitive | test | scalatest |  | FluentAssertions | direct |
-| scalatest-compatible | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct |
-| scalatest-core | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct |
-| scalatest-diagrams | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct |
-| scalatest-featurespec | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct |
-| scalatest-flatspec | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct |
-| scalatest-freespec | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct |
-| scalatest-funspec | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct |
-| scalatest-funsuite | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct |
-| scalatest-matchers-core | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct |
-| scalatest-mustmatchers | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct |
-| scalatest-propspec | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct |
-| scalatest-refspec | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct |
-| scalatest-shouldmatchers | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct |
-| scalatest-wordspec | 3.2.12 | transitive | test | scalatest | lib-test:5 | xUnit + FluentAssertions | direct |
-| cats-core | 2.8.0 | transitive | compile; test | circe-core; circe-generic; circe-parser |  | no equivalent (LanguageExt.Core is the nearest third-party option) | no equivalent |
-| cats-kernel | 2.8.0 | transitive | compile; test | circe-core; circe-generic; circe-parser |  | no equivalent (LanguageExt.Core is the nearest third-party option) | no equivalent |
-| jawn-parser | 1.4.0 | transitive | compile; test | circe-parser |  | System.Text.Json (Utf8JsonReader) | direct |
+| Artifact | Version | Direct? | Scope | Pulled in by | Files importing | .NET 8 equivalent | Fit | Notes |
+|---|---|---|---|---|---|---|---|---|
+| sbt-assembly | 1.2.0 | direct | sbt plugin |  |  | dotnet publish -p:PublishSingleFile=true | direct | Build plugin (project/assembly.sbt); auto-enabled on every project (trigger = allRequirements). compiler/install assembles the fpp jars, which GraalVM native-image (.github/actions/build-native-images), the Java wheel (.github/workflows/native-build.yml) and the Python launcher's `java -jar` fallback consume. Those steps move to `dotnet publish` (single-file or NativeAOT) output. |
+| scopt | 4.0.1 | direct | compile; test |  | fpp:13; lib:1 | System.CommandLine (NuGet) | direct | OParser builder DSL -&gt; RootCommand/Option&lt;T&gt;; 13 tool entry points to port. |
+| circe-core | 0.14.3 | direct | compile; test | circe-generic; circe-parser | lib:6 | System.Text.Json | partial | Encoder/Decoder type classes -&gt; JsonConverter&lt;T&gt;; Json AST -&gt; JsonNode. |
+| circe-generic | 0.14.3 | direct | compile; test |  | lib:3 | System.Text.Json source generator + [JsonPolymorphic]/[JsonDerivedType] | partial | Compile-time derivation for sealed ADTs. Circe wraps each variant as {"Variant": {...}} (see fpp-to-json fixtures); [JsonPolymorphic] uses a discriminator property instead, so keeping the JSON shape needs hand-written converters per hierarchy. |
+| circe-parser | 0.14.3 | direct | compile; test |  |  | System.Text.Json (JsonDocument / JsonNode.Parse) | direct |  |
+| scala3-library | 3.1.3 | direct | compile; test | circe-core; circe-generic; circe-parser; scala-parser-combinators; scala-xml; scalatest; scopt |  | no equivalent (language runtime; BCL + System.Collections.Immutable cover the collections) | no equivalent | Scala stdlib semantics (immutable List/Map, Option, Either) must be re-expressed in C#. |
+| scala-parser-combinators | 2.1.1 | direct | compile; test |  | lib:8 | Pidgin or Superpower (NuGet) | partial | RegexParsers/Positional lexer+parser must be rewritten; no API-compatible port. |
+| scala-xml | 2.1.0 | direct | compile; test | scalatest | lib:6 | System.Xml.Linq (LINQ to XML) | direct | Used by fpp-from-xml (XmlFppWriter). |
+| scalatest | 3.2.12 | direct | test |  |  | xUnit + FluentAssertions | direct | AnyFlatSpec-style specs -&gt; [Fact]/[Theory]. |
+| circe-jawn | 0.14.3 | transitive | compile; test | circe-parser |  | System.Text.Json (Utf8JsonReader) | direct | Transitive (circe-parser backend); no direct use. |
+| circe-numbers | 0.14.3 | transitive | compile; test | circe-core; circe-generic; circe-parser |  | System.Decimal / System.Numerics.BigInteger | direct | Transitive; no direct use. |
+| scalactic | 3.2.12 | transitive | test | scalatest |  | FluentAssertions | direct | Transitive via scalatest. |
+| scalatest-compatible | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct | Transitive scalatest module. |
+| scalatest-core | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct | Transitive scalatest module. |
+| scalatest-diagrams | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct | Transitive scalatest module. |
+| scalatest-featurespec | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct | Transitive scalatest module. |
+| scalatest-flatspec | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct | Transitive scalatest module. |
+| scalatest-freespec | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct | Transitive scalatest module. |
+| scalatest-funspec | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct | Transitive scalatest module. |
+| scalatest-funsuite | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct | Transitive scalatest module. |
+| scalatest-matchers-core | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct | Transitive scalatest module. |
+| scalatest-mustmatchers | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct | Transitive scalatest module. |
+| scalatest-propspec | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct | Transitive scalatest module. |
+| scalatest-refspec | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct | Transitive scalatest module. |
+| scalatest-shouldmatchers | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct | Transitive scalatest module. |
+| scalatest-wordspec | 3.2.12 | transitive | test | scalatest | lib-test:5 | xUnit + FluentAssertions | direct | Transitive scalatest module. |
+| cats-core | 2.8.0 | transitive | compile; test | circe-core; circe-generic; circe-parser |  | no equivalent (LanguageExt.Core is the nearest third-party option) | no equivalent | Transitive via circe only; not imported by FPP code. |
+| cats-kernel | 2.8.0 | transitive | compile; test | circe-core; circe-generic; circe-parser |  | no equivalent (LanguageExt.Core is the nearest third-party option) | no equivalent | Transitive via circe only; not imported by FPP code. |
+| jawn-parser | 1.4.0 | transitive | compile; test | circe-parser |  | System.Text.Json (Utf8JsonReader) | direct | Transitive; no direct use. |
 <!-- END GENERATED: libraries -->
 
 ## Scala-specific constructs per module
