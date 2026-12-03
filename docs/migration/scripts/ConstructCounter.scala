@@ -6,8 +6,10 @@
 //
 // Usage: scala-cli run ConstructCounter.scala -- <out-dir> <module>=<file-list> ...
 // Each <file-list> is a text file with one Scala source path per line.
-// Writes <out-dir>/constructs.csv and <out-dir>/imports.csv (one row per imported
-// qualifier, e.g. io.circe.syntax).
+// Writes <out-dir>/constructs.csv, <out-dir>/imports.csv (one row per imported
+// qualifier, e.g. io.circe.syntax) and <out-dir>/import-files.csv (qualifier -> file).
+// Sealed families are resolved across all modules, so a match in one module on a
+// type declared in another still counts.
 
 import scala.meta._
 import java.nio.file.{Files, Paths}
@@ -123,41 +125,44 @@ object ConstructCounter {
 
     val constructRows = mutable.ListBuffer[(String, String, Int)]()
     val importRows = mutable.ListBuffer[(String, String, Int, Int)]()
+    val importFileRows = mutable.ListBuffer[(String, String, String)]()
 
-    for ((module, files) <- modules) {
-      val parsed = files.map(parse)
+    val parsedByModule = modules.map { case (m, files) => m -> files.map(parse) }
+    val allTrees = parsedByModule.flatMap(_._2).flatMap(_.tree)
+
+    // Pass 1: sealed roots (sealed traits/classes and enums), by simple name.
+    val sealedRoots = mutable.Set[String]()
+    allTrees.foreach(_.traverse {
+      case d: Defn.Trait if d.mods.exists(_.is[Mod.Sealed]) => sealedRoots += d.name.value
+      case d: Defn.Class if d.mods.exists(_.is[Mod.Sealed]) => sealedRoots += d.name.value
+      case d: Defn.Enum => sealedRoots += d.name.value
+    })
+    // Pass 2: direct and transitive subtypes of sealed roots, by simple name.
+    val parents = mutable.Map[String, List[String]]().withDefaultValue(Nil)
+    val enumCases = mutable.Set[String]()
+    allTrees.foreach(_.traverse {
+      case d: Defn.Class  => parents(d.name.value) ++= initNames(d.templ)
+      case d: Defn.Trait  => parents(d.name.value) ++= initNames(d.templ)
+      case d: Defn.Object => parents(d.name.value) ++= initNames(d.templ)
+      case d: Defn.EnumCase => enumCases += d.name.value
+      case d: Defn.RepeatedEnumCase => d.cases.foreach(n => enumCases += n.value)
+    })
+    val sealedFamily = mutable.Set[String]() ++ sealedRoots ++ enumCases
+    var changed = true
+    while (changed) {
+      changed = false
+      for ((n, ps) <- parents if !sealedFamily(n) && ps.exists(sealedFamily)) {
+        sealedFamily += n; changed = true
+      }
+    }
+
+    for ((module, parsed) <- parsedByModule) {
       val trees = parsed.flatMap(_.tree)
       val c = mutable.LinkedHashMap[String, Int]().withDefaultValue(0)
       def inc(k: String, n: Int = 1): Unit = c(k) += n
       constructKeys.foreach(k => c(k) = 0)
       val imports = mutable.Map[String, Int]().withDefaultValue(0)
       val importFiles = mutable.Map[String, Set[String]]().withDefaultValue(Set.empty)
-
-      // Pass 1: sealed roots (sealed traits/classes and enums), by simple name.
-      val sealedRoots = mutable.Set[String]()
-      trees.foreach(_.traverse {
-        case d: Defn.Trait if d.mods.exists(_.is[Mod.Sealed]) => sealedRoots += d.name.value
-        case d: Defn.Class if d.mods.exists(_.is[Mod.Sealed]) => sealedRoots += d.name.value
-        case d: Defn.Enum => sealedRoots += d.name.value
-      })
-      // Pass 2: direct and transitive subtypes of sealed roots, by simple name.
-      val parents = mutable.Map[String, List[String]]()
-      val enumCases = mutable.Set[String]()
-      trees.foreach(_.traverse {
-        case d: Defn.Class  => parents(d.name.value) = initNames(d.templ)
-        case d: Defn.Trait  => parents(d.name.value) = initNames(d.templ)
-        case d: Defn.Object => parents(d.name.value) = initNames(d.templ)
-        case d: Defn.EnumCase => enumCases += d.name.value
-        case d: Defn.RepeatedEnumCase => d.cases.foreach(n => enumCases += n.value)
-      })
-      val sealedFamily = mutable.Set[String]() ++ sealedRoots ++ enumCases
-      var changed = true
-      while (changed) {
-        changed = false
-        for ((n, ps) <- parents if !sealedFamily(n) && ps.exists(sealedFamily)) {
-          sealedFamily += n; changed = true
-        }
-      }
 
       def patTargets(p: Pat): List[String] = p match {
         case Pat.Extract(fun, _)        => lastName(fun).toList
@@ -178,8 +183,10 @@ object ConstructCounter {
         case m: Mod.Implicit => inc("implicit_modifier")
         case _: Defn.Given => inc("given_instance")
         case _: Defn.GivenAlias => inc("given_alias")
-        case _: Mod.Using => inc("using_clause_param")
-        case _: Term.ApplyUsing => inc("using_call_site")
+        case m: Mod.Using => m.parent match {
+          case Some(_: Term.ArgClause) => inc("using_call_site")
+          case _ => inc("using_clause_param")
+        }
         case Term.Apply(Term.Name("summon" | "implicitly"), _) => inc("summon_or_implicitly")
         case Term.ApplyType(Term.Name("summon" | "implicitly"), _) => inc("summon_or_implicitly")
         case _: Defn.ExtensionGroup => inc("extension_group")
@@ -272,16 +279,31 @@ object ConstructCounter {
 
       c("files_parsed") = parsed.count(_.tree.isDefined)
       c("files_parse_failed") = parsed.count(_.tree.isEmpty)
-      c("sealed_family_types") = sealedFamily.size
+      // Declarations in this module that are a sealed root or extend a sealed-family type.
+      var familyDecls = 0
+      def inFamily(mods: List[Mod], t: Template) =
+        mods.exists(_.is[Mod.Sealed]) || initNames(t).exists(sealedFamily)
+      trees.foreach(_.traverse {
+        case d: Defn.Class if inFamily(d.mods, d.templ) => familyDecls += 1
+        case d: Defn.Trait if inFamily(d.mods, d.templ) => familyDecls += 1
+        case d: Defn.Object if inFamily(d.mods, d.templ) => familyDecls += 1
+        case d: Defn.Enum => familyDecls += 1
+        case _: Defn.EnumCase => familyDecls += 1
+        case d: Defn.RepeatedEnumCase => familyDecls += d.cases.size
+      })
+      c("sealed_family_types") = familyDecls
       parsed.filter(_.tree.isEmpty).foreach(p => System.err.println(s"PARSE FAILED: ${p.path}"))
       c.toList.foreach { case (k, v) => constructRows += ((module, k, v)) }
       imports.toList.sortBy(-_._2).foreach { case (k, v) => importRows += ((module, k, v, importFiles(k).size)) }
+      importFiles.toList.sortBy(_._1).foreach { case (k, fs) => fs.toList.sorted.foreach(f => importFileRows += ((module, k, f))) }
     }
 
     Files.write(outDir.resolve("constructs.csv"),
       ("module,construct,count" :: constructRows.toList.map { case (m, k, v) => s"$m,$k,$v" }).asJava)
     Files.write(outDir.resolve("imports.csv"),
       ("module,import_ref,import_statements,files" :: importRows.toList.map { case (m, k, v, f) => s"$m,\"$k\",$v,$f" }).asJava)
+    Files.write(outDir.resolve("import-files.csv"),
+      ("module,import_ref,file" :: importFileRows.toList.map { case (m, k, f) => s"$m,\"$k\",\"$f\"" }).asJava)
   }
 
 }

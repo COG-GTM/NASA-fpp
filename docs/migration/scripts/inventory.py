@@ -38,6 +38,7 @@ DOC = OUT_DIR / "scala-to-dotnet-inventory.md"
 SBT = os.environ.get("SBT", "sbt")
 SBT_EXTRA = shlex.split(os.environ.get("SBT_EXTRA_ARGS", ""))
 SCALA_CLI = os.environ.get("SCALA_CLI", "scala-cli")
+SBT_PROJECTS = ("root", "lib", "fpp")
 
 # sbt sub-projects defined in compiler/build.sbt, plus repo areas that are not
 # sbt projects but would still have to move (reported for completeness).
@@ -124,7 +125,7 @@ CONSTRUCT_NOTES = {
     "for_comprehension_yield": ("Monadic code", "LINQ query / explicit Result chaining", "high"),
     "result_alias_type_ref": ("Monadic code", "Result<T, Error> type (hand-written or LanguageExt)", "high"),
     "either_type_ref": ("Monadic code", "Result<T, Error>", "medium"),
-    "option_type_ref": ("Monadic code", "Nullable reference types", "low"),
+    "option_type_ref": ("Monadic code", "Nullable reference types; nested Option[Option[T]] needs an explicit Option<T> type", "low"),
     "future_or_ec_ref": ("Futures / effects", "Task<T> / async-await", "medium"),
     "effect_type_ref": ("Futures / effects", "Task<T>", "high"),
     "scala_concurrent_import": ("Futures / effects", "System.Threading.Tasks", "medium"),
@@ -162,9 +163,12 @@ def sbt_inventory():
     with tempfile.TemporaryDirectory() as tmp:
         plugin = Path(tmp) / "plugins.sbt"
         plugin.write_text("addDependencyTreePlugin\n")
-        cmds = ["projects", "show lib/projectDependencies", "show fpp/projectDependencies",
-                "show lib/libraryDependencies", "show lib/name", "show fpp/libraryDependencies"]
-        for proj in ("lib", "fpp"):
+        # "show <p>/name" prints a plain line that separates the "* dep" lists.
+        cmds = ["projects", "set root / aggregate := false",
+                "show lib/projectDependencies", "show fpp/projectDependencies"]
+        for proj in SBT_PROJECTS:
+            cmds += [f"show {proj}/name", f"show {proj}/libraryDependencies"]
+        for proj in SBT_PROJECTS:
             for cfg in ("Compile", "Test"):
                 stem = f"{proj}-{cfg.lower()}"
                 cmds.append(f"{proj}/{cfg}/dependencyList/toFile {RAW_DIR}/dependency-list-{stem}.txt -f")
@@ -236,7 +240,7 @@ def cloc(files):
     with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as f:
         f.write("\n".join(files))
         name = f.name
-    out = run(["cloc", "--json", "--quiet", f"--list-file={name}"])
+    out = run(["cloc", "--json", "--quiet", "--skip-uniqueness", f"--list-file={name}"])
     os.unlink(name)
     data = json.loads(out) if out.strip() else {}
     data.pop("header", None)
@@ -319,12 +323,15 @@ def scalameta(module_files):
         run([SCALA_CLI, "run", "--server=false", str(SCRIPT_DIR / "ConstructCounter.scala"), "--", str(out_dir), *args])
         constructs = list(csv.DictReader(open(out_dir / "constructs.csv")))
         imports = list(csv.DictReader(open(out_dir / "imports.csv")))
-    return constructs, imports
+        import_files = list(csv.DictReader(open(out_dir / "import-files.csv")))
+    return constructs, imports, import_files
 
 
 # ---------------------------------------------------------------- main
 def main():
     sha = run(["git", "rev-parse", "HEAD"]).strip()
+    if run(["git", "status", "--porcelain", "--untracked-files=no", "--", "compiler", "python"]).strip():
+        sha += " (with uncommitted changes under compiler/ or python/)"
     sbt_out = sbt_inventory()
     projects, groups = parse_sbt(sbt_out)
     proj_deps = {"lib": [], "fpp": []}
@@ -333,10 +340,12 @@ def main():
         if m:
             proj_deps["fpp"].append(m.group(1))
     lib_groups = [g for g in groups if any(d.startswith("org.scala-lang:scala3-library") for d in g)]
-    lib_direct, fpp_direct = lib_groups[0], lib_groups[1]
+    if len(lib_groups) != len(SBT_PROJECTS):
+        sys.exit(f"expected {len(SBT_PROJECTS)} libraryDependencies lists in sbt output, got {len(lib_groups)}")
+    direct_by_proj = dict(zip(SBT_PROJECTS, lib_groups))
     plugin_deps = next(g for g in groups if any("sbt-assembly" in d for d in g))
 
-    dep = {f"{p}-{c}": read_dep_list(f"{p}-{c}") for p in ("lib", "fpp") for c in ("compile", "test")}
+    dep = {f"{p}-{c}": read_dep_list(f"{p}-{c}") for p in SBT_PROJECTS for c in ("compile", "test")}
     trees = {k: parse_tree_parents(k) for k in dep}
 
     ids = Identities()
@@ -357,10 +366,9 @@ def main():
         if test_scala:
             scala_sets[m["module"] + "-test"] = test_scala
         proj = m["sbt_project"]
-        direct = []
-        if proj in ("lib", "fpp"):
-            direct = [d for d in {"lib": lib_direct, "fpp": fpp_direct}[proj]
-                      if not d.startswith("org.scala-lang:scala3-library")]
+        direct = [d for d in direct_by_proj.get(proj, []) if not d.startswith("org.scala-lang:scala3-library")]
+        if proj == "root":
+            direct += [d.split(" ")[0] for d in plugin_deps if ":scala-library:" not in d]
         langs = {k: v["code"] for k, v in loc_all.items() if k != "SUM"}
         module_rows.append({
             "module": m["module"],
@@ -375,11 +383,10 @@ def main():
             "scala_files_test": loc_test.get("nFiles", 0),
             "scala_code_loc_test": loc_test.get("code", 0),
             "code_loc_by_language": "; ".join(f"{k}:{v}" for k, v in sorted(langs.items(), key=lambda kv: -kv[1])),
-            "direct_compile_libraries": "; ".join(d for d in direct if not d.endswith(":test")) if proj != "root" else
-                                        "; ".join(plugin_deps),
+            "direct_compile_libraries": "; ".join(d for d in direct if not d.endswith(":test")),
             "direct_test_libraries": "; ".join(d.rsplit(":", 1)[0] for d in direct if d.endswith(":test")),
-            "resolved_compile_artifacts": len(dep[f"{proj}-compile"]) if proj in ("lib", "fpp") else "",
-            "resolved_test_artifacts": len(dep[f"{proj}-test"]) if proj in ("lib", "fpp") else "",
+            "resolved_compile_artifacts": len(dep[f"{proj}-compile"]) if proj else "",
+            "resolved_test_artifacts": len(dep[f"{proj}-test"]) if proj else "",
             "commits": sum(commits.values()),
             "distinct_authors": len(commits),
             "first_commit": first,
@@ -389,7 +396,7 @@ def main():
             "blamed_files": len(blame_targets),
         })
 
-    constructs, imports = scalameta(scala_sets)
+    constructs, imports, import_files = scalameta(scala_sets)
 
     # Library rows: union of every artifact sbt resolved for lib/fpp, Compile and Test.
     lib_rows = {}
@@ -413,14 +420,19 @@ def main():
         lib_rows[(g, a)] = {"group": g, "artifact": a, "version": v, "scopes": {"sbt plugin"},
                             "modules": {"root"}, "pulled_in_by": set()}
 
-    usage = defaultdict(lambda: defaultdict(lambda: [0, 0]))
+    def artifact_of(ref):
+        return next((a for pre, a in IMPORT_TO_ARTIFACT if ref == pre or ref.startswith(pre + ".")), None)
+
+    usage = defaultdict(lambda: defaultdict(lambda: [0, set()]))
     for r in imports:
-        art = next((a for pre, a in IMPORT_TO_ARTIFACT if r["import_ref"] == pre or r["import_ref"].startswith(pre + ".")), None)
+        art = artifact_of(r["import_ref"])
         if art:
-            u = usage[art][r["module"]]
-            u[0] += int(r["import_statements"])
-            u[1] += int(r["files"])
-    direct_artifacts = {d.split(":")[1] for d in lib_direct + fpp_direct} | {"sbt-assembly"}
+            usage[art][r["module"]][0] += int(r["import_statements"])
+    for r in import_files:
+        art = artifact_of(r["import_ref"])
+        if art:
+            usage[art][r["module"]][1].add(r["file"])
+    direct_artifacts = {artifact_name(d)[1] for g in direct_by_proj.values() for d in g if d} | {"sbt-assembly"}
 
     library_out = []
     for (g, a), r in sorted(lib_rows.items(), key=lambda kv: (kv[0][1] not in direct_artifacts, kv[0])):
@@ -434,7 +446,7 @@ def main():
             "scopes": "; ".join(sorted(r["scopes"])), "sbt_modules": "; ".join(sorted(r["modules"])),
             "pulled_in_by": "; ".join(sorted(r["pulled_in_by"] - {a})),
             "import_statements": "; ".join(f"{m}:{v[0]}" for m, v in sorted(usage[a].items())),
-            "files_importing": "; ".join(f"{m}:{v[1]}" for m, v in sorted(usage[a].items())),
+            "files_importing": "; ".join(f"{m}:{len(v[1])}" for m, v in sorted(usage[a].items())),
             "dotnet_equivalent": eq, "fit": fit, "notes": note,
         })
 
@@ -478,8 +490,47 @@ def md_table(rows, cols, headers=None):
     return "\n".join(out)
 
 
+def findings(projects, module_rows, library_out, construct_out):
+    mod = {r["module"]: r for r in module_rows}
+    t = {r["construct"]: r["total"] for r in construct_out}
+    sbt_rows = [r for r in module_rows if r["sbt_project"] in projects]
+    main_files = sum(r["scala_files_main"] for r in sbt_rows)
+    main_loc = sum(r["scala_code_loc_main"] for r in sbt_rows)
+    runtime = [r for r in library_out if "sbt plugin" not in r["scopes"]]
+    direct = [r for r in runtime if r["direct_or_transitive"] == "direct" and r["artifact"] != "scala3-library"]
+    plugins = [r["artifact"] for r in library_out if "sbt plugin" in r["scopes"]]
+    no_eq = [r["artifact"] for r in library_out if r["fit"] == "no equivalent"]
+    partial = [r["artifact"] for r in library_out if r["fit"] == "partial"]
+    unmapped = [r["artifact"] for r in library_out if r["fit"] == "UNMAPPED"]
+    lib, fpp = mod["lib"], mod["fpp"]
+    owner = lib["owners_by_current_lines"].split(";")[0].strip()
+    effects = sum(t.get(k, 0) for k in ("future_or_ec_ref", "scala_concurrent_import",
+                                         "effect_library_import", "effect_type_ref"))
+    givens = sum(t.get(k, 0) for k in ("given_instance", "given_alias", "given_decl"))
+    code = lambda xs: ", ".join(f"`{x}`" for x in xs) or "none"
+    return "\n".join([
+        f"- **{len(projects)} sbt projects** ({code(projects)}). `lib` holds {lib['scala_files_main']:,} of the "
+        f"{main_files:,} main Scala files and {lib['scala_code_loc_main']:,} of the {main_loc:,} main Scala LOC; "
+        f"`fpp` has {fpp['scala_files_main']:,} files / {fpp['scala_code_loc_main']:,} LOC. "
+        f"Top `lib` owner by current lines: {owner}.",
+        f"- **{len(direct)} direct libraries + {len(plugins)} sbt plugin ({code(plugins)})**, resolving to "
+        f"{len(runtime)} artifacts. \"No equivalent\": {code(no_eq)}. Partial fits: {code(partial)}. "
+        f"Unmapped: {code(unmapped)}.",
+        f"- **Futures / effects: {effects}** references in total (`Future`/`ExecutionContext`/`scala.concurrent`, "
+        f"Cats Effect/ZIO/Akka/Monix).",
+        f"- **ADTs and monadic code**: {t.get('sealed_trait', 0):,} sealed traits ({t.get('sealed_family_types', 0):,} "
+        f"sealed-family declarations), {t.get('match_on_sealed_family', 0):,} `match` expressions on a sealed family, "
+        f"{t.get('for_comprehension_yield', 0):,} `for`/`yield` and {t.get('result_alias_type_ref', 0):,} `Result` "
+        f"alias references. C# has no exhaustiveness check over record hierarchies and no `for` over `Either`.",
+        f"- **Implicits / givens**: {t.get('implicit_modifier', 0):,} `implicit` modifiers, "
+        f"{t.get('using_clause_param', 0):,} `using` parameter clauses, {t.get('using_call_site', 0):,} explicit "
+        f"`using` arguments, {givens:,} `given` definitions; {t.get('circe_derive_call', 0):,} Circe derivation calls.",
+    ])
+
+
 def update_doc(sha, projects, module_rows, library_out, construct_out, mods, tool_versions):
     blocks = {
+        "findings": findings(projects, module_rows, library_out, construct_out),
         "provenance": "\n".join([
             f"- Commit analysed: `{sha}`",
             f"- sbt projects reported by `sbt projects`: {', '.join('`'+p+'`' for p in projects)}",

@@ -8,11 +8,11 @@ Implicits / givens,given_alias,0,0,0,0,Static abstract interface members,high
 Implicits / givens,given_instance,0,0,0,0,Static abstract interface members,high
 Implicits / givens,implicit_modifier,92,0,0,92,"Explicit parameters, DI, or static abstract interface members",high
 Implicits / givens,summon_or_implicitly,0,0,0,0,Explicit lookup,medium
-Implicits / givens,using_call_site,0,0,0,0,Explicit argument,low
-Implicits / givens,using_clause_param,4,9,0,13,Explicit parameter,medium
+Implicits / givens,using_call_site,2,9,0,11,Explicit argument,low
+Implicits / givens,using_clause_param,2,0,0,2,Explicit parameter,medium
 Monadic code,either_type_ref,2,0,0,2,"Result<T, Error>",medium
 Monadic code,for_comprehension_yield,397,0,23,420,LINQ query / explicit Result chaining,high
-Monadic code,option_type_ref,352,0,15,367,Nullable reference types,low
+Monadic code,option_type_ref,352,0,15,367,Nullable reference types; nested Option[Option[T]] needs an explicit Option<T> type,low
 Monadic code,result_alias_type_ref,401,0,14,415,"Result<T, Error> type (hand-written or LanguageExt)",high
 Other,abstract_class,6,0,0,6,,
 Other,abstract_type_member,14,0,0,14,,
@@ -56,19 +56,19 @@ Other,var,30,0,0,30,,
 Other,varargs_splice,1,0,0,1,,
 Other,variance_annotation,1,0,0,1,,
 Other,xml_literal,0,0,0,0,XElement construction,low
-Pattern matching,case_on_sealed_family_member,885,0,2,887,type/positional pattern on record,high
+Pattern matching,case_on_sealed_family_member,1021,0,36,1057,type/positional pattern on record,high
 Pattern matching,custom_extractor_unapply,0,0,0,0,Deconstruct method,medium
 Pattern matching,extractor_pattern,962,36,18,1016,positional pattern (Deconstruct),medium
 Pattern matching,match_case_clause,2354,27,108,2489,switch arm,medium
 Pattern matching,match_expression,786,13,38,837,switch expression,medium
-Pattern matching,match_on_sealed_family,298,0,1,299,switch on record hierarchy (no compiler exhaustiveness check),high
+Pattern matching,match_on_sealed_family,313,0,8,321,switch on record hierarchy (no compiler exhaustiveness check),high
 Pattern matching,partial_function_literal,271,0,1,272,lambda + switch expression,medium
 Sealed ADTs,case_class,573,0,13,586,record / record struct,low
 Sealed ADTs,case_object,174,0,2,176,singleton record or enum member,low
 Sealed ADTs,enum,3,0,0,3,enum or abstract record hierarchy,low
 Sealed ADTs,enum_case,141,0,0,141,enum member / derived record,low
 Sealed ADTs,sealed_class,0,0,0,0,abstract record + sealed derived records,medium
-Sealed ADTs,sealed_family_types,453,0,3,456,Type count in sealed hierarchies (records to write),medium
+Sealed ADTs,sealed_family_types,779,0,3,782,Type count in sealed hierarchies (records to write),medium
 Sealed ADTs,sealed_trait,82,0,1,83,abstract record + sealed derived records,medium
 Type classes,circe_derive_call,16,0,0,16,JsonConverter<T> / source-generated context,medium
 Type classes,circe_generic_derivation_import,6,0,0,6,JsonSerializerContext source generation,medium

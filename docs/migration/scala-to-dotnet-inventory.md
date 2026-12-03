@@ -13,20 +13,16 @@ The same data is in CSV next to this file:
 
 ## Findings
 
-- **3 sbt projects**: `root` (aggregate only, no sources), `lib` (all compiler logic) and `fpp` (the single unified CLI, depends on `lib`).
-  `lib` holds 236 of the 249 main Scala files and 35,344 of the 36,517 main Scala LOC.
-- **7 direct libraries + 1 sbt plugin**, resolving to 28 artifacts. Every one has a .NET 8 mapping except the Scala
-  runtime (`scala3-library`) and Cats (`cats-core`, `cats-kernel`, pulled in by Circe only and never imported by FPP code).
-  The partial fits are Circe (type-class JSON codecs) and scala-parser-combinators (the FPP lexer/parser).
-- **No Futures or effect systems**: 0 `Future`/`ExecutionContext`/`scala.concurrent` references and 0 Cats Effect/ZIO/Akka imports.
-  Async/concurrency is not a migration concern for this codebase.
-- **The hard parts are ADTs and monadic error handling**: 83 sealed traits (456 types in sealed families), 299 `match`
-  expressions on a sealed family, 420 `for`/`yield` comprehensions and 415 references to the `Result` (`Either`) alias.
-  C# has no exhaustiveness check over record hierarchies and no `for` comprehension over `Either`.
-- **Implicits are light**: 92 `implicit` modifiers and 13 `using` clauses, 0 `given` instances; 16 Circe `deriveEncoder`/`deriveDecoder`-style calls.
+<!-- BEGIN GENERATED: findings -->
+- **3 sbt projects** (`fpp`, `lib`, `root`). `lib` holds 236 of the 249 main Scala files and 35,344 of the 36,517 main Scala LOC; `fpp` has 13 files / 1,173 LOC. Top `lib` owner by current lines: Rob Bocchino (28272, 64%).
+- **7 direct libraries + 1 sbt plugin (`sbt-assembly`)**, resolving to 28 artifacts. "No equivalent": `scala3-library`, `cats-core`, `cats-kernel`. Partial fits: `circe-core`, `circe-generic`, `scala-parser-combinators`. Unmapped: none.
+- **Futures / effects: 0** references in total (`Future`/`ExecutionContext`/`scala.concurrent`, Cats Effect/ZIO/Akka/Monix).
+- **ADTs and monadic code**: 83 sealed traits (782 sealed-family declarations), 321 `match` expressions on a sealed family, 420 `for`/`yield` and 415 `Result` alias references. C# has no exhaustiveness check over record hierarchies and no `for` over `Either`.
+- **Implicits / givens**: 92 `implicit` modifiers, 2 `using` parameter clauses, 11 explicit `using` arguments, 0 `given` definitions; 16 Circe derivation calls.
+<!-- END GENERATED: findings -->
 
 <!-- BEGIN GENERATED: provenance -->
-- Commit analysed: `ba9e54f2ed7a7e47ad165a5a18f067365b4e4ec3`
+- Commit analysed: `d71ca99b1d3351e1369cd70089d4e50e9453af91`
 - sbt projects reported by `sbt projects`: `fpp`, `lib`, `root`
 - Tools: sbt 1.10.11, cloc 1.90, git 2.34.1, scalameta 4.9.9 (Scala 3 dialect)
 <!-- END GENERATED: provenance -->
@@ -38,7 +34,7 @@ The same data is in CSV next to this file:
 | root | root | compiler | aggregates: lib, fpp | 0 | 0 | 0 | 0 | 35 | 37 | 5 | 2025-09-04 |
 | lib | lib | compiler/lib |  | 236 | 35344 | 9 | 1631 | 41223 | 2737 | 23 | 2026-01-13 |
 | fpp | fpp | compiler/tools/fpp | lib | 13 | 1173 | 0 | 0 | 1173 | 4 | 1 | 2025-09-04 |
-| fpp-tool-test-harnesses | (not an sbt project) | compiler/tools/fpp-* |  | 0 | 0 | 0 | 0 | 400318 | 2161 | 21 | 2026-01-13 |
+| fpp-tool-test-harnesses | (not an sbt project) | compiler/tools/fpp-* |  | 0 | 0 | 0 | 0 | 401442 | 2161 | 21 | 2026-01-13 |
 | python-launcher | (not an sbt project) | python |  | 0 | 0 | 0 | 0 | 24 | 1 | 1 | 2025-10-08 |
 <!-- END GENERATED: modules -->
 
@@ -57,7 +53,7 @@ The same data is in CSV next to this file:
 <!-- BEGIN GENERATED: module-libs -->
 | Module | Direct compile/plugin libraries | Direct test libraries | Resolved compile artifacts | Resolved test artifacts |
 |---|---|---|---|---|
-| root | org.scala-lang:scala-library:2.12.20:provided; com.eed3si9n:sbt-assembly:1.2.0 (e:sbtVersion=1.0, e:scalaVersion=2.12) |  |  |  |
+| root | com.github.scopt:scopt:4.0.1; io.circe:circe-core:0.14.3; io.circe:circe-generic:0.14.3; io.circe:circe-parser:0.14.3; org.scala-lang.modules:scala-parser-combinators:2.1.1; org.scala-lang.modules:scala-xml:2.1.0; com.eed3si9n:sbt-assembly:1.2.0 | org.scalatest:scalatest:3.2.12 | 13 | 29 |
 | lib | com.github.scopt:scopt:4.0.1; io.circe:circe-core:0.14.3; io.circe:circe-generic:0.14.3; io.circe:circe-parser:0.14.3; org.scala-lang.modules:scala-parser-combinators:2.1.1; org.scala-lang.modules:scala-xml:2.1.0 | org.scalatest:scalatest:3.2.12 | 13 | 29 |
 | fpp | com.github.scopt:scopt:4.0.1; io.circe:circe-core:0.14.3; io.circe:circe-generic:0.14.3; io.circe:circe-parser:0.14.3; org.scala-lang.modules:scala-parser-combinators:2.1.1; org.scala-lang.modules:scala-xml:2.1.0 | org.scalatest:scalatest:3.2.12 | 14 | 30 |
 | fpp-tool-test-harnesses |  |  |  |  |
@@ -70,11 +66,11 @@ The same data is in CSV next to this file:
 |---|---|---|---|---|---|---|---|
 | sbt-assembly | 1.2.0 | direct | sbt plugin |  |  | dotnet publish -p:PublishSingleFile=true | direct |
 | scopt | 4.0.1 | direct | compile; test |  | fpp:13; lib:1 | System.CommandLine (NuGet) | direct |
-| circe-core | 0.14.3 | direct | compile; test | circe-generic; circe-parser | lib:11 | System.Text.Json | partial |
-| circe-generic | 0.14.3 | direct | compile; test |  | lib:6 | System.Text.Json source generator + [JsonPolymorphic]/[JsonDerivedType] | partial |
+| circe-core | 0.14.3 | direct | compile; test | circe-generic; circe-parser | lib:6 | System.Text.Json | partial |
+| circe-generic | 0.14.3 | direct | compile; test |  | lib:3 | System.Text.Json source generator + [JsonPolymorphic]/[JsonDerivedType] | partial |
 | circe-parser | 0.14.3 | direct | compile; test |  |  | System.Text.Json (JsonDocument / JsonNode.Parse) | direct |
 | scala3-library | 3.1.3 | direct | compile; test | circe-core; circe-generic; circe-parser; scala-parser-combinators; scala-xml; scalatest; scopt |  | no equivalent (language runtime; BCL + System.Collections.Immutable cover the collections) | no equivalent |
-| scala-parser-combinators | 2.1.1 | direct | compile; test |  | lib:10 | Pidgin or Superpower (NuGet) | partial |
+| scala-parser-combinators | 2.1.1 | direct | compile; test |  | lib:8 | Pidgin or Superpower (NuGet) | partial |
 | scala-xml | 2.1.0 | direct | compile; test | scalatest | lib:6 | System.Xml.Linq (LINQ to XML) | direct |
 | scalatest | 3.2.12 | direct | test |  | lib-test:5 | xUnit + FluentAssertions | direct |
 | circe-jawn | 0.14.3 | transitive | compile; test | circe-parser |  | System.Text.Json (Utf8JsonReader) | direct |
@@ -112,11 +108,11 @@ The same data is in CSV next to this file:
 | Implicits / givens | given_instance | 0 | 0 | 0 | 0 | Static abstract interface members | high |
 | Implicits / givens | implicit_modifier | 92 | 0 | 0 | 92 | Explicit parameters, DI, or static abstract interface members | high |
 | Implicits / givens | summon_or_implicitly | 0 | 0 | 0 | 0 | Explicit lookup | medium |
-| Implicits / givens | using_call_site | 0 | 0 | 0 | 0 | Explicit argument | low |
-| Implicits / givens | using_clause_param | 4 | 9 | 0 | 13 | Explicit parameter | medium |
+| Implicits / givens | using_call_site | 2 | 9 | 0 | 11 | Explicit argument | low |
+| Implicits / givens | using_clause_param | 2 | 0 | 0 | 2 | Explicit parameter | medium |
 | Monadic code | either_type_ref | 2 | 0 | 0 | 2 | Result<T, Error> | medium |
 | Monadic code | for_comprehension_yield | 397 | 0 | 23 | 420 | LINQ query / explicit Result chaining | high |
-| Monadic code | option_type_ref | 352 | 0 | 15 | 367 | Nullable reference types | low |
+| Monadic code | option_type_ref | 352 | 0 | 15 | 367 | Nullable reference types; nested Option[Option[T]] needs an explicit Option<T> type | low |
 | Monadic code | result_alias_type_ref | 401 | 0 | 14 | 415 | Result<T, Error> type (hand-written or LanguageExt) | high |
 | Other | by_name_param | 3 | 0 | 0 | 3 | Func<T> parameter | low |
 | Other | inline_modifier | 5 | 0 | 0 | 5 | [MethodImpl(AggressiveInlining)] / const | low |
@@ -129,19 +125,19 @@ The same data is in CSV next to this file:
 | Other | tuple_literal | 470 | 164 | 1 | 635 | ValueTuple | low |
 | Other | union_type | 0 | 0 | 0 | 0 | no equivalent (C# has no union types) | high |
 | Other | xml_literal | 0 | 0 | 0 | 0 | XElement construction | low |
-| Pattern matching | case_on_sealed_family_member | 885 | 0 | 2 | 887 | type/positional pattern on record | high |
+| Pattern matching | case_on_sealed_family_member | 1021 | 0 | 36 | 1057 | type/positional pattern on record | high |
 | Pattern matching | custom_extractor_unapply | 0 | 0 | 0 | 0 | Deconstruct method | medium |
 | Pattern matching | extractor_pattern | 962 | 36 | 18 | 1016 | positional pattern (Deconstruct) | medium |
 | Pattern matching | match_case_clause | 2354 | 27 | 108 | 2489 | switch arm | medium |
 | Pattern matching | match_expression | 786 | 13 | 38 | 837 | switch expression | medium |
-| Pattern matching | match_on_sealed_family | 298 | 0 | 1 | 299 | switch on record hierarchy (no compiler exhaustiveness check) | high |
+| Pattern matching | match_on_sealed_family | 313 | 0 | 8 | 321 | switch on record hierarchy (no compiler exhaustiveness check) | high |
 | Pattern matching | partial_function_literal | 271 | 0 | 1 | 272 | lambda + switch expression | medium |
 | Sealed ADTs | case_class | 573 | 0 | 13 | 586 | record / record struct | low |
 | Sealed ADTs | case_object | 174 | 0 | 2 | 176 | singleton record or enum member | low |
 | Sealed ADTs | enum | 3 | 0 | 0 | 3 | enum or abstract record hierarchy | low |
 | Sealed ADTs | enum_case | 141 | 0 | 0 | 141 | enum member / derived record | low |
 | Sealed ADTs | sealed_class | 0 | 0 | 0 | 0 | abstract record + sealed derived records | medium |
-| Sealed ADTs | sealed_family_types | 453 | 0 | 3 | 456 | Type count in sealed hierarchies (records to write) | medium |
+| Sealed ADTs | sealed_family_types | 779 | 0 | 3 | 782 | Type count in sealed hierarchies (records to write) | medium |
 | Sealed ADTs | sealed_trait | 82 | 0 | 1 | 83 | abstract record + sealed derived records | medium |
 | Type classes | circe_derive_call | 16 | 0 | 0 | 16 | JsonConverter<T> / source-generated context | medium |
 | Type classes | circe_generic_derivation_import | 6 | 0 | 0 | 6 | JsonSerializerContext source generation | medium |
@@ -195,6 +191,7 @@ The same data is in CSV next to this file:
   `fpp-tool-test-harnesses` (`compiler/tools/fpp-*`: shell test drivers and checked-in reference outputs,
   mostly generated C++) and `python-launcher` (`python/`). They contain no Scala.
 - **LOC.** `cloc` over `git ls-files` (tracked files only). "Scala LOC (main/test)" counts code lines only, excluding comments and blanks.
+  `--skip-uniqueness` is set so byte-identical files (e.g. the copied `run` scripts in the test harnesses) are all counted.
   `lib` test Scala = `compiler/lib/src/test` (8 ScalaTest files, 492 tests pass under `sbt test`) plus
   `compiler/lib/test/codegen/CppWriter/Main.scala`, a standalone driver run by shell scripts rather than sbt.
 - **Owners.** "By commits" is `git log --no-merges` on the module path; one person's different names/emails are merged
@@ -203,11 +200,17 @@ The same data is in CSV next to this file:
   The `fpp` tools were moved into `compiler/tools/fpp` in one commit on 2025-09-04 ("Unify all FPP tools"), so its
   commit history is short; blame still attributes the moved lines to their original authors.
 - **Libraries.** Direct = `libraryDependencies`; resolved = sbt `dependencyList` per project and configuration;
-  "pulled in by" = depth-1 parents in `dependencyTree`. `build.sbt` declares `scala3-library` 3.1.2; eviction resolves it to 3.1.3.
+  "pulled in by" = depth-1 parents in `dependencyTree`. `root` declares the same libraries as `lib`/`fpp` (shared
+  `settings`) but has no sources. `build.sbt` declares `scala3-library` 3.1.2; eviction resolves it to 3.1.3.
   "Files importing" = Scala files with at least one `import` of that library's packages (scalameta).
 - **Constructs.** `ConstructCounter.scala` parses every main/test Scala file with scalameta's Scala 3 dialect
   (258 files, 0 parse failures) and counts AST nodes, so string or comment matches are excluded.
-  `match_on_sealed_family` = a `match` whose case patterns name a type from a sealed family defined in this codebase.
+  `match_on_sealed_family` = a `match` whose case patterns name a type from a sealed family defined anywhere in the
+  codebase (families are resolved across modules, so `fpp` matches on `lib` types count). Names are matched by simple
+  name (syntax only, no type resolution); `sealed_family_types` counts declarations that are sealed or extend a sealed-family type.
+  `using_clause_param` counts `using` parameter clauses; `using_call_site` counts explicit `(using x)` arguments.
+- **Provenance.** The commit line is suffixed with a warning if `compiler/` or `python/` has uncommitted changes, since
+  the counts come from the working tree.
 
 ## How to reproduce
 
