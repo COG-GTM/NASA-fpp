@@ -22,7 +22,7 @@ The same data is in CSV next to this file:
 <!-- END GENERATED: findings -->
 
 <!-- BEGIN GENERATED: provenance -->
-- Commit analysed: `15c241c523a95e7e48b5f01f5826ec11751751de`
+- Commit analysed: `3dba606c93c1aafa9f75494e560d040839335344`
 - sbt projects reported by `sbt projects`: `fpp`, `lib`, `root`
 - Tools: sbt 1.10.11, cloc 1.90, git 2.34.1, scalameta 4.9.9 (Scala 3 dialect)
 <!-- END GENERATED: provenance -->
@@ -72,7 +72,7 @@ The same data is in CSV next to this file:
 | scala3-library | 3.1.3 | direct | compile; test | circe-core; circe-generic; circe-parser; scala-parser-combinators; scala-xml; scalatest; scopt |  | no equivalent (language runtime; BCL + System.Collections.Immutable cover the collections) | no equivalent | Scala stdlib semantics (immutable List/Map, Option, Either) must be re-expressed in C#. |
 | scala-parser-combinators | 2.1.1 | direct | compile; test |  | lib:8 | Pidgin or Superpower (NuGet) | partial | RegexParsers/Positional lexer+parser must be rewritten; no API-compatible port. |
 | scala-xml | 2.1.0 | direct | compile; test | scalatest | lib:6 | System.Xml.Linq (LINQ to XML) | direct | Used by fpp-from-xml (XmlFppWriter). |
-| scalatest | 3.2.12 | direct | test |  |  | xUnit + FluentAssertions | direct | AnyFlatSpec-style specs -&gt; [Fact]/[Theory]. |
+| scalatest | 3.2.12 | direct | test |  |  | xUnit + FluentAssertions | direct | AnyWordSpec-style specs (all 5 suites) -&gt; [Fact]/[Theory]. |
 | circe-jawn | 0.14.3 | transitive | compile; test | circe-parser |  | System.Text.Json (Utf8JsonReader) | direct | Transitive (circe-parser backend); no direct use. |
 | circe-numbers | 0.14.3 | transitive | compile; test | circe-core; circe-generic; circe-parser |  | System.Decimal / System.Numerics.BigInteger | direct | Transitive; no direct use. |
 | scalactic | 3.2.12 | transitive | test | scalatest |  | FluentAssertions | direct | Transitive via scalatest. |

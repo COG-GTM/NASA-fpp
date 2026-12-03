@@ -91,7 +91,7 @@ DOTNET = {
                        "Scala stdlib semantics (immutable List/Map, Option, Either) must be re-expressed in C#."),
     "scala-library": ("no equivalent (language runtime; BCL + System.Collections.Immutable cover the collections)", "no equivalent",
                       "Scala 2.13 stdlib, required by scala3-library."),
-    "scalatest": ("xUnit + FluentAssertions", "direct", "AnyFlatSpec-style specs -> [Fact]/[Theory]."),
+    "scalatest": ("xUnit + FluentAssertions", "direct", "AnyWordSpec-style specs (all 5 suites) -> [Fact]/[Theory]."),
     "scalactic": ("FluentAssertions", "direct", "Transitive via scalatest."),
     "sbt-assembly": ("dotnet publish -p:PublishSingleFile=true", "direct", "Build plugin (project/assembly.sbt); auto-enabled on every project (trigger = allRequirements). compiler/install assembles the fpp jars, "
                      "which GraalVM native-image (.github/actions/build-native-images), the Java wheel (.github/workflows/native-build.yml) "
