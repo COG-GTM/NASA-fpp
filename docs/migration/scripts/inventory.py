@@ -95,7 +95,7 @@ DOTNET = {
     "scalactic": ("FluentAssertions", "direct", "Transitive via scalatest."),
     "sbt-assembly": ("dotnet publish -p:PublishSingleFile=true", "direct", "Build plugin (project/assembly.sbt); auto-enabled on every project (trigger = allRequirements). compiler/install assembles the fpp jars, "
                      "which GraalVM native-image (.github/actions/build-native-images), the Java wheel (.github/workflows/native-build.yml) "
-                     "and the Python launcher's `java -jar` fallback consume. Those steps move to `dotnet publish` (single-file or NativeAOT) output."),
+                     "and the Python launcher's `java -jar` fallback consume. Native wheels map to per-RID NativeAOT `dotnet publish`; the platform-neutral JAR wheel needs a framework-dependent `fpp.dll` run via `dotnet`."),
 }
 SCALATEST_MODULE = re.compile(r"^scalatest-")
 IMPORT_TO_ARTIFACT = [

@@ -22,7 +22,7 @@ The same data is in CSV next to this file:
 <!-- END GENERATED: findings -->
 
 <!-- BEGIN GENERATED: provenance -->
-- Commit analysed: `3dba606c93c1aafa9f75494e560d040839335344`
+- Commit analysed: `8cd61bc95970d12e36c10374c5f0d373f4188045`
 - sbt projects reported by `sbt projects`: `fpp`, `lib`, `root`
 - Tools: sbt 1.10.11, cloc 1.90, git 2.34.1, scalameta 4.9.9 (Scala 3 dialect)
 <!-- END GENERATED: provenance -->
@@ -64,7 +64,7 @@ The same data is in CSV next to this file:
 <!-- BEGIN GENERATED: libraries -->
 | Artifact | Version | Direct? | Scope | Pulled in by | Files importing | .NET 8 equivalent | Fit | Notes |
 |---|---|---|---|---|---|---|---|---|
-| sbt-assembly | 1.2.0 | direct | sbt plugin |  |  | dotnet publish -p:PublishSingleFile=true | direct | Build plugin (project/assembly.sbt); auto-enabled on every project (trigger = allRequirements). compiler/install assembles the fpp jars, which GraalVM native-image (.github/actions/build-native-images), the Java wheel (.github/workflows/native-build.yml) and the Python launcher's `java -jar` fallback consume. Those steps move to `dotnet publish` (single-file or NativeAOT) output. |
+| sbt-assembly | 1.2.0 | direct | sbt plugin |  |  | dotnet publish -p:PublishSingleFile=true | direct | Build plugin (project/assembly.sbt); auto-enabled on every project (trigger = allRequirements). compiler/install assembles the fpp jars, which GraalVM native-image (.github/actions/build-native-images), the Java wheel (.github/workflows/native-build.yml) and the Python launcher's `java -jar` fallback consume. Native wheels map to per-RID NativeAOT `dotnet publish`; the platform-neutral JAR wheel needs a framework-dependent `fpp.dll` run via `dotnet`. |
 | scopt | 4.0.1 | direct | compile; test |  | fpp:13; lib:1 | System.CommandLine (NuGet) | direct | OParser builder DSL -&gt; RootCommand/Option&lt;T&gt;; 13 tool entry points to port. |
 | circe-core | 0.14.3 | direct | compile; test | circe-generic; circe-parser | lib:6 | System.Text.Json | partial | Encoder/Decoder type classes -&gt; JsonConverter&lt;T&gt;; Json AST -&gt; JsonNode. |
 | circe-generic | 0.14.3 | direct | compile; test |  | lib:3 | System.Text.Json source generator + [JsonPolymorphic]/[JsonDerivedType] | partial | Compile-time derivation for sealed ADTs. Circe wraps each variant as {"Variant": {...}} (see fpp-to-json fixtures); [JsonPolymorphic] uses a discriminator property instead, so keeping the JSON shape needs hand-written converters per hierarchy. |
