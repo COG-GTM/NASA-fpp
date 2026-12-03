@@ -1,5 +1,5 @@
 group,artifact,version,direct_or_transitive,scopes,sbt_modules,pulled_in_by,import_statements,files_importing,dotnet_equivalent,fit,notes
-com.eed3si9n,sbt-assembly,1.2.0,direct,sbt plugin,fpp,,,,dotnet publish -p:PublishSingleFile=true,direct,"Build plugin (project/assembly.sbt), enabled on fpp to build the fat jar."
+com.eed3si9n,sbt-assembly,1.2.0,direct,sbt plugin,fpp; lib; root,,,,dotnet publish -p:PublishSingleFile=true,direct,Build plugin (project/assembly.sbt); auto-enabled on every project (trigger = allRequirements). compiler/install assembles the fpp jar.
 com.github.scopt,scopt,4.0.1,direct,compile; test,fpp; lib; root,,fpp:13; lib:1,fpp:13; lib:1,System.CommandLine (NuGet),direct,OParser builder DSL -> RootCommand/Option<T>; 13 tool entry points to port.
 io.circe,circe-core,0.14.3,direct,compile; test,fpp; lib; root,circe-generic; circe-parser,lib:11,lib:6,System.Text.Json,partial,Encoder/Decoder type classes -> JsonConverter<T>; Json AST -> JsonNode.
 io.circe,circe-generic,0.14.3,direct,compile; test,fpp; lib; root,,lib:6,lib:3,System.Text.Json source generator + [JsonPolymorphic]/[JsonDerivedType],partial,Compile-time derivation for sealed ADTs needs explicit attributes or hand-written converters per hierarchy.

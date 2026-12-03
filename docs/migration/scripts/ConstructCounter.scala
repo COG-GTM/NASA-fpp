@@ -68,6 +68,7 @@ object ConstructCounter {
     "match_case_clause",
     "match_expression",
     "match_on_sealed_family",
+    "match_on_sealed_family_nested_only",
     "match_type",
     "multiple_mixins",
     "object",
@@ -164,16 +165,30 @@ object ConstructCounter {
       val imports = mutable.Map[String, Int]().withDefaultValue(0)
       val importFiles = mutable.Map[String, Set[String]]().withDefaultValue(Set.empty)
 
+      def typeNames(t: Type): List[String] = t match {
+        case Type.ApplyInfix(l, Type.Name("|" | "&"), r) => typeNames(l) ++ typeNames(r)
+        case o: Type.Or                  => typeNames(o.lhs) ++ typeNames(o.rhs)
+        case _                           => lastName(t).toList
+      }
+      // Types the pattern itself tests (top level of the case).
       def patTargets(p: Pat): List[String] = p match {
-        case e: Pat.Extract             => lastName(e.fun).toList ++ e.argClause.values.flatMap(patTargets)
-        case t: Pat.Tuple               => t.args.flatMap(patTargets)
-        case Pat.Typed(_, tpe)          => lastName(tpe).toList
+        case e: Pat.Extract             => lastName(e.fun).toList
+        case Pat.Typed(_, tpe)          => typeNames(tpe)
         case Pat.Bind(_, inner)         => patTargets(inner)
         case Pat.Alternative(l, r)      => patTargets(l) ++ patTargets(r)
         case s: Term.Select             => List(s.name.value)
         case n: Term.Name if n.value.headOption.exists(_.isUpper) => List(n.value)
         case _                          => Nil
       }
+      // Top-level targets plus those nested inside extractor, infix and tuple patterns.
+      def deepTargets(p: Pat): List[String] = patTargets(p) ++ (p match {
+        case e: Pat.Extract             => e.argClause.values.flatMap(deepTargets)
+        case e: Pat.ExtractInfix        => deepTargets(e.lhs) ++ e.argClause.values.flatMap(deepTargets)
+        case t: Pat.Tuple               => t.args.flatMap(deepTargets)
+        case Pat.Bind(_, inner)         => deepTargets(inner).diff(patTargets(inner))
+        case Pat.Alternative(l, r)      => deepTargets(l).diff(patTargets(l)) ++ deepTargets(r).diff(patTargets(r))
+        case _                          => Nil
+      })
 
       parsed.foreach { pf => pf.tree.foreach(_.traverse {
         case i: Importer => importFiles(i.ref.syntax) += pf.path
@@ -220,9 +235,11 @@ object ConstructCounter {
           inc("match_case_clause", m.cases.size)
           val hits = m.cases.count(cs => patTargets(cs.pat).exists(sealedFamily))
           if (hits > 0) inc("match_on_sealed_family")
+          else if (m.cases.exists(cs => deepTargets(cs.pat).exists(sealedFamily))) inc("match_on_sealed_family_nested_only")
           inc("case_on_sealed_family_member", hits)
         case _: Term.PartialFunction => inc("partial_function_literal")
         case _: Pat.Extract => inc("extractor_pattern")
+        case _: Pat.ExtractInfix => inc("extractor_pattern")
         case _: Pat.Bind => inc("pattern_binder")
         case d: Defn.Def if d.name.value == "unapply" || d.name.value == "unapplySeq" => inc("custom_extractor_unapply")
         // Monadic / functional
@@ -243,6 +260,8 @@ object ConstructCounter {
         // Scala 3 / advanced types
         case _: Type.Or => inc("union_type")
         case _: Type.And => inc("intersection_type")
+        case Type.ApplyInfix(_, Type.Name("|"), _) => inc("union_type")
+        case Type.ApplyInfix(_, Type.Name("&"), _) => inc("intersection_type")
         case _: Type.Match => inc("match_type")
         case d: Defn.Type =>
           if (d.mods.exists(_.is[Mod.Opaque])) inc("opaque_type") else inc("type_alias")

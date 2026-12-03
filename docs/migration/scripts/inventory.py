@@ -86,7 +86,7 @@ DOTNET = {
                       "Scala 2.13 stdlib, required by scala3-library."),
     "scalatest": ("xUnit + FluentAssertions", "direct", "AnyFlatSpec-style specs -> [Fact]/[Theory]."),
     "scalactic": ("FluentAssertions", "direct", "Transitive via scalatest."),
-    "sbt-assembly": ("dotnet publish -p:PublishSingleFile=true", "direct", "Build plugin (project/assembly.sbt), enabled on fpp to build the fat jar."),
+    "sbt-assembly": ("dotnet publish -p:PublishSingleFile=true", "direct", "Build plugin (project/assembly.sbt); auto-enabled on every project (trigger = allRequirements). compiler/install assembles the fpp jar."),
 }
 SCALATEST_MODULE = re.compile(r"^scalatest-")
 IMPORT_TO_ARTIFACT = [
@@ -118,6 +118,7 @@ CONSTRUCT_NOTES = {
     "match_expression": ("Pattern matching", "switch expression", "medium"),
     "match_case_clause": ("Pattern matching", "switch arm", "medium"),
     "match_on_sealed_family": ("Pattern matching", "switch on record hierarchy (no compiler exhaustiveness check)", "high"),
+    "match_on_sealed_family_nested_only": ("Pattern matching", "switch on a container (Option, tuple) with nested record patterns", "medium"),
     "case_on_sealed_family_member": ("Pattern matching", "type/positional pattern on record", "high"),
     "extractor_pattern": ("Pattern matching", "positional pattern (Deconstruct)", "medium"),
     "partial_function_literal": ("Pattern matching", "lambda + switch expression", "medium"),
@@ -203,6 +204,11 @@ def parse_sbt(out):
         else:
             cur = None
     return projects, groups
+
+
+def external(deps):
+    """Drop this build's own projects (gov.nasa.jpl:*) from a dependency list."""
+    return [d for d in deps if not d.startswith("gov.nasa.jpl:")]
 
 
 def read_dep_list(stem):
@@ -326,6 +332,9 @@ def scalameta(module_files):
         constructs = list(csv.DictReader(open(out_dir / "constructs.csv")))
         imports = list(csv.DictReader(open(out_dir / "imports.csv")))
         import_files = list(csv.DictReader(open(out_dir / "import-files.csv")))
+    failed = sum(int(r["count"]) for r in constructs if r["construct"] == "files_parse_failed")
+    if failed:
+        sys.exit(f"scalameta failed to parse {failed} file(s); counts would be incomplete. Run ConstructCounter.scala directly to see which.")
     return constructs, imports, import_files
 
 
@@ -369,7 +378,7 @@ def main():
             scala_sets[m["module"] + "-test"] = test_scala
         proj = m["sbt_project"]
         direct = [d for d in direct_by_proj.get(proj, []) if not d.startswith("org.scala-lang:scala3-library")]
-        if proj == "fpp":
+        if proj:
             direct += [d.split(" ")[0] for d in plugin_deps if ":scala-library:" not in d]
         langs = {k: v["code"] for k, v in loc_all.items() if k != "SUM"}
         module_rows.append({
@@ -387,8 +396,8 @@ def main():
             "code_loc_by_language": "; ".join(f"{k}:{v}" for k, v in sorted(langs.items(), key=lambda kv: -kv[1])),
             "direct_compile_libraries": "; ".join(d for d in direct if not d.endswith(":test")),
             "direct_test_libraries": "; ".join(d.rsplit(":", 1)[0] for d in direct if d.endswith(":test")),
-            "resolved_compile_artifacts": len(dep[f"{proj}-compile"]) if proj else "",
-            "resolved_test_artifacts": len(dep[f"{proj}-test"]) if proj else "",
+            "resolved_compile_artifacts": len(external(dep[f"{proj}-compile"])) if proj else "",
+            "resolved_test_artifacts": len(external(dep[f"{proj}-test"])) if proj else "",
             "commits": sum(commits.values()),
             "distinct_authors": len(commits),
             "first_commit": first,
@@ -420,7 +429,7 @@ def main():
         if a == "scala-library":
             continue
         lib_rows[(g, a)] = {"group": g, "artifact": a, "version": v, "scopes": {"sbt plugin"},
-                            "modules": {"fpp"}, "pulled_in_by": set()}
+                            "modules": set(SBT_PROJECTS), "pulled_in_by": set()}
 
     def artifact_of(ref):
         return next((a for pre, a in IMPORT_TO_ARTIFACT if ref == pre or ref.startswith(pre + ".")), None)
@@ -488,7 +497,8 @@ def md_table(rows, cols, headers=None):
     headers = headers or cols
     out = ["| " + " | ".join(headers) + " |", "|" + "---|" * len(cols)]
     for r in rows:
-        out.append("| " + " | ".join(str(r[c]).replace("|", "\\|") for c in cols) + " |")
+        out.append("| " + " | ".join(str(r[c]).replace("|", "\\|").replace("<", "&lt;").replace(">", "&gt;")
+                                     for c in cols) + " |")
     return "\n".join(out)
 
 
@@ -521,7 +531,8 @@ def findings(projects, module_rows, library_out, construct_out):
         f"- **Futures / effects: {effects}** references in total (`Future`/`ExecutionContext`/`scala.concurrent`, "
         f"Cats Effect/ZIO/Akka/Monix).",
         f"- **ADTs and monadic code**: {t.get('sealed_trait', 0):,} sealed traits ({t.get('sealed_family_types', 0):,} "
-        f"sealed-family declarations), {t.get('match_on_sealed_family', 0):,} `match` expressions on a sealed family, "
+        f"sealed-family declarations), {t.get('match_on_sealed_family', 0):,} `match` expressions on a sealed family "
+        f"(+{t.get('match_on_sealed_family_nested_only', 0):,} that reach one only through a nested pattern), "
         f"{t.get('for_comprehension_yield', 0):,} `for`/`yield` and {t.get('result_alias_type_ref', 0):,} `Result` "
         f"alias references. C# has no exhaustiveness check over record hierarchies and no `for` over `Either`.",
         f"- **Implicits / givens**: {t.get('implicit_modifier', 0):,} `implicit` modifiers, "

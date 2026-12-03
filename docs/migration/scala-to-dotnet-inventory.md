@@ -17,12 +17,12 @@ The same data is in CSV next to this file:
 - **3 sbt projects** (`fpp`, `lib`, `root`). `lib` holds 236 of the 249 main Scala files and 35,344 of the 36,517 main Scala LOC; `fpp` has 13 files / 1,173 LOC. Top `lib` owner by current lines: Rob Bocchino (28272, 64%).
 - **7 direct libraries + 1 sbt plugin (`sbt-assembly`)**, resolving to 28 artifacts. "No equivalent": `scala3-library`, `cats-core`, `cats-kernel`. Partial fits: `circe-core`, `circe-generic`, `scala-parser-combinators`. Unmapped: none.
 - **Futures / effects: 0** references in total (`Future`/`ExecutionContext`/`scala.concurrent`, Cats Effect/ZIO/Akka/Monix).
-- **ADTs and monadic code**: 83 sealed traits (782 sealed-family declarations), 376 `match` expressions on a sealed family, 420 `for`/`yield` and 415 `Result` alias references. C# has no exhaustiveness check over record hierarchies and no `for` over `Either`.
+- **ADTs and monadic code**: 83 sealed traits (782 sealed-family declarations), 324 `match` expressions on a sealed family (+66 that reach one only through a nested pattern), 420 `for`/`yield` and 415 `Result` alias references. C# has no exhaustiveness check over record hierarchies and no `for` over `Either`.
 - **Implicits / givens**: 92 `implicit` modifiers, 2 `using` parameter clauses, 11 explicit `using` arguments, 0 `given` definitions; 16 Circe derivation calls.
 <!-- END GENERATED: findings -->
 
 <!-- BEGIN GENERATED: provenance -->
-- Commit analysed: `b85dcc4ed775b70336c75e7f840106c80186a572`
+- Commit analysed: `2c1d9a8366d99a60af9d3b91d64584f98000bfa2`
 - sbt projects reported by `sbt projects`: `fpp`, `lib`, `root`
 - Tools: sbt 1.10.11, cloc 1.90, git 2.34.1, scalameta 4.9.9 (Scala 3 dialect)
 <!-- END GENERATED: provenance -->
@@ -53,9 +53,9 @@ The same data is in CSV next to this file:
 <!-- BEGIN GENERATED: module-libs -->
 | Module | Direct compile/plugin libraries | Direct test libraries | Resolved compile artifacts | Resolved test artifacts |
 |---|---|---|---|---|
-| root | com.github.scopt:scopt:4.0.1; io.circe:circe-core:0.14.3; io.circe:circe-generic:0.14.3; io.circe:circe-parser:0.14.3; org.scala-lang.modules:scala-parser-combinators:2.1.1; org.scala-lang.modules:scala-xml:2.1.0 | org.scalatest:scalatest:3.2.12 | 13 | 29 |
-| lib | com.github.scopt:scopt:4.0.1; io.circe:circe-core:0.14.3; io.circe:circe-generic:0.14.3; io.circe:circe-parser:0.14.3; org.scala-lang.modules:scala-parser-combinators:2.1.1; org.scala-lang.modules:scala-xml:2.1.0 | org.scalatest:scalatest:3.2.12 | 13 | 29 |
-| fpp | com.github.scopt:scopt:4.0.1; io.circe:circe-core:0.14.3; io.circe:circe-generic:0.14.3; io.circe:circe-parser:0.14.3; org.scala-lang.modules:scala-parser-combinators:2.1.1; org.scala-lang.modules:scala-xml:2.1.0; com.eed3si9n:sbt-assembly:1.2.0 | org.scalatest:scalatest:3.2.12 | 14 | 30 |
+| root | com.github.scopt:scopt:4.0.1; io.circe:circe-core:0.14.3; io.circe:circe-generic:0.14.3; io.circe:circe-parser:0.14.3; org.scala-lang.modules:scala-parser-combinators:2.1.1; org.scala-lang.modules:scala-xml:2.1.0; com.eed3si9n:sbt-assembly:1.2.0 | org.scalatest:scalatest:3.2.12 | 12 | 28 |
+| lib | com.github.scopt:scopt:4.0.1; io.circe:circe-core:0.14.3; io.circe:circe-generic:0.14.3; io.circe:circe-parser:0.14.3; org.scala-lang.modules:scala-parser-combinators:2.1.1; org.scala-lang.modules:scala-xml:2.1.0; com.eed3si9n:sbt-assembly:1.2.0 | org.scalatest:scalatest:3.2.12 | 12 | 28 |
+| fpp | com.github.scopt:scopt:4.0.1; io.circe:circe-core:0.14.3; io.circe:circe-generic:0.14.3; io.circe:circe-parser:0.14.3; org.scala-lang.modules:scala-parser-combinators:2.1.1; org.scala-lang.modules:scala-xml:2.1.0; com.eed3si9n:sbt-assembly:1.2.0 | org.scalatest:scalatest:3.2.12 | 12 | 28 |
 | fpp-tool-test-harnesses |  |  |  |  |
 | python-launcher |  |  |  |  |
 <!-- END GENERATED: module-libs -->
@@ -100,8 +100,8 @@ The same data is in CSV next to this file:
 | Category | Construct | lib | lib-test | fpp | Total | C# approach | Risk |
 |---|---|---|---|---|---|---|---|
 | Futures / effects | effect_library_import | 0 | 0 | 0 | 0 | no equivalent for Cats Effect/ZIO/Akka semantics | high |
-| Futures / effects | effect_type_ref | 0 | 0 | 0 | 0 | Task<T> | high |
-| Futures / effects | future_or_ec_ref | 0 | 0 | 0 | 0 | Task<T> / async-await | medium |
+| Futures / effects | effect_type_ref | 0 | 0 | 0 | 0 | Task&lt;T&gt; | high |
+| Futures / effects | future_or_ec_ref | 0 | 0 | 0 | 0 | Task&lt;T&gt; / async-await | medium |
 | Futures / effects | scala_concurrent_import | 0 | 0 | 0 | 0 | System.Threading.Tasks | medium |
 | Implicits / givens | extension_group | 0 | 0 | 0 | 0 | C# extension methods | low |
 | Implicits / givens | given_alias | 0 | 0 | 0 | 0 | Static abstract interface members | high |
@@ -110,27 +110,28 @@ The same data is in CSV next to this file:
 | Implicits / givens | summon_or_implicitly | 0 | 0 | 0 | 0 | Explicit lookup | medium |
 | Implicits / givens | using_call_site | 2 | 9 | 0 | 11 | Explicit argument | low |
 | Implicits / givens | using_clause_param | 2 | 0 | 0 | 2 | Explicit parameter | medium |
-| Monadic code | either_type_ref | 2 | 0 | 0 | 2 | Result<T, Error> | medium |
+| Monadic code | either_type_ref | 2 | 0 | 0 | 2 | Result&lt;T, Error&gt; | medium |
 | Monadic code | for_comprehension_yield | 397 | 0 | 23 | 420 | LINQ query / explicit Result chaining | high |
-| Monadic code | option_type_ref | 352 | 0 | 15 | 367 | Nullable reference types; nested Option[Option[T]] needs an explicit Option<T> type | low |
-| Monadic code | result_alias_type_ref | 401 | 0 | 14 | 415 | Result<T, Error> type (hand-written or LanguageExt) | high |
-| Other | by_name_param | 3 | 0 | 0 | 3 | Func<T> parameter | low |
+| Monadic code | option_type_ref | 352 | 0 | 15 | 367 | Nullable reference types; nested Option[Option[T]] needs an explicit Option&lt;T&gt; type | low |
+| Monadic code | result_alias_type_ref | 401 | 0 | 14 | 415 | Result&lt;T, Error&gt; type (hand-written or LanguageExt) | high |
+| Other | by_name_param | 3 | 0 | 0 | 3 | Func&lt;T&gt; parameter | low |
 | Other | inline_modifier | 5 | 0 | 0 | 5 | [MethodImpl(AggressiveInlining)] / const | low |
 | Other | intersection_type | 0 | 0 | 0 | 0 | interface constraint | medium |
-| Other | lazy_val | 72 | 0 | 0 | 72 | Lazy<T> | low |
+| Other | lazy_val | 72 | 0 | 0 | 72 | Lazy&lt;T&gt; | low |
 | Other | multiple_mixins | 28 | 0 | 0 | 28 | interfaces with default methods | medium |
 | Other | opaque_type | 0 | 0 | 0 | 0 | readonly record struct wrapper | low |
 | Other | self_type | 0 | 0 | 0 | 0 | no equivalent | high |
 | Other | tailrec_annotation | 12 | 0 | 0 | 12 | loop rewrite (no guaranteed TCO in C#) | medium |
 | Other | tuple_literal | 470 | 164 | 1 | 635 | ValueTuple | low |
-| Other | union_type | 0 | 0 | 0 | 0 | no equivalent (C# has no union types) | high |
+| Other | union_type | 11 | 0 | 0 | 11 | no equivalent (C# has no union types) | high |
 | Other | xml_literal | 0 | 0 | 0 | 0 | XElement construction | low |
-| Pattern matching | case_on_sealed_family_member | 1108 | 0 | 36 | 1144 | type/positional pattern on record | high |
+| Pattern matching | case_on_sealed_family_member | 1026 | 0 | 36 | 1062 | type/positional pattern on record | high |
 | Pattern matching | custom_extractor_unapply | 0 | 0 | 0 | 0 | Deconstruct method | medium |
-| Pattern matching | extractor_pattern | 962 | 36 | 18 | 1016 | positional pattern (Deconstruct) | medium |
+| Pattern matching | extractor_pattern | 1177 | 42 | 18 | 1237 | positional pattern (Deconstruct) | medium |
 | Pattern matching | match_case_clause | 2354 | 27 | 108 | 2489 | switch arm | medium |
 | Pattern matching | match_expression | 786 | 13 | 38 | 837 | switch expression | medium |
-| Pattern matching | match_on_sealed_family | 368 | 0 | 8 | 376 | switch on record hierarchy (no compiler exhaustiveness check) | high |
+| Pattern matching | match_on_sealed_family | 316 | 0 | 8 | 324 | switch on record hierarchy (no compiler exhaustiveness check) | high |
+| Pattern matching | match_on_sealed_family_nested_only | 60 | 6 | 0 | 66 | switch on a container (Option, tuple) with nested record patterns | medium |
 | Pattern matching | partial_function_literal | 271 | 0 | 1 | 272 | lambda + switch expression | medium |
 | Sealed ADTs | case_class | 573 | 0 | 13 | 586 | record / record struct | low |
 | Sealed ADTs | case_object | 174 | 0 | 2 | 176 | singleton record or enum member | low |
@@ -139,7 +140,7 @@ The same data is in CSV next to this file:
 | Sealed ADTs | sealed_class | 0 | 0 | 0 | 0 | abstract record + sealed derived records | medium |
 | Sealed ADTs | sealed_family_types | 779 | 0 | 3 | 782 | Type count in sealed hierarchies (records to write) | medium |
 | Sealed ADTs | sealed_trait | 82 | 0 | 1 | 83 | abstract record + sealed derived records | medium |
-| Type classes | circe_derive_call | 16 | 0 | 0 | 16 | JsonConverter<T> / source-generated context | medium |
+| Type classes | circe_derive_call | 16 | 0 | 0 | 16 | JsonConverter&lt;T&gt; / source-generated context | medium |
 | Type classes | circe_generic_derivation_import | 6 | 0 | 0 | 6 | JsonSerializerContext source generation | medium |
 | Type classes | context_bound | 3 | 0 | 0 | 3 | Generic constraint on static abstract interface | high |
 | Type classes | higher_kinded_type_param | 0 | 0 | 0 | 0 | no equivalent (no HKT in C#) | high |
@@ -206,7 +207,8 @@ The same data is in CSV next to this file:
 - **Constructs.** `ConstructCounter.scala` parses every main/test Scala file with scalameta's Scala 3 dialect
   (file and parse-failure counts are the `files_parsed` / `files_parse_failed` rows above) and counts AST nodes, so string or comment matches are excluded.
   `match_on_sealed_family` = a `match` whose case patterns name a type from a sealed family defined anywhere in the
-  codebase (families are resolved across modules, so `fpp` matches on `lib` types count). Names are matched by simple
+  codebase (families are resolved across modules, so `fpp` matches on `lib` types count). `match_on_sealed_family_nested_only` = a `match` with no top-level sealed case that reaches a
+  sealed type only inside an extractor, infix or tuple pattern (e.g. `case Some(Symbol.Constant(_))`). Names are matched by simple
   name (syntax only, no type resolution); `sealed_family_types` counts declarations that are sealed or extend a sealed-family type.
   `using_clause_param` counts `using` parameter clauses; `using_call_site` counts explicit `(using x)` arguments.
 - **Provenance.** The commit line is suffixed with a warning if `compiler/` or `python/` has uncommitted changes, since
