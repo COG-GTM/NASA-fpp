@@ -148,7 +148,7 @@ CONSTRUCT_NOTES = {
     "intersection_type": ("Other", "interface constraint", "medium"),
     "opaque_type": ("Other", "readonly record struct wrapper", "low"),
     "xml_literal": ("Other", "XElement construction", "low"),
-    "multiple_mixins": ("Other", "interfaces with default methods", "medium"),
+    "multiple_mixins": ("Other", "interfaces with default methods; stacked `super` calls (trait linearization) need explicit delegation", "medium"),
     "self_type": ("Other", "no equivalent", "high"),
     "tailrec_annotation": ("Other", "loop rewrite (no guaranteed TCO in C#)", "medium"),
 }

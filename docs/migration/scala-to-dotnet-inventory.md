@@ -22,7 +22,7 @@ The same data is in CSV next to this file:
 <!-- END GENERATED: findings -->
 
 <!-- BEGIN GENERATED: provenance -->
-- Commit analysed: `3c666f4b04440eb4410c2e18dc261beccb8f7024`
+- Commit analysed: `15c241c523a95e7e48b5f01f5826ec11751751de`
 - sbt projects reported by `sbt projects`: `fpp`, `lib`, `root`
 - Tools: sbt 1.10.11, cloc 1.90, git 2.34.1, scalameta 4.9.9 (Scala 3 dialect)
 <!-- END GENERATED: provenance -->
@@ -118,7 +118,7 @@ The same data is in CSV next to this file:
 | Other | inline_modifier | 5 | 0 | 0 | 5 | [MethodImpl(AggressiveInlining)] / const | low |
 | Other | intersection_type | 0 | 0 | 0 | 0 | interface constraint | medium |
 | Other | lazy_val | 72 | 0 | 0 | 72 | Lazy&lt;T&gt; | low |
-| Other | multiple_mixins | 34 | 0 | 0 | 34 | interfaces with default methods | medium |
+| Other | multiple_mixins | 34 | 0 | 0 | 34 | interfaces with default methods; stacked `super` calls (trait linearization) need explicit delegation | medium |
 | Other | opaque_type | 0 | 0 | 0 | 0 | readonly record struct wrapper | low |
 | Other | self_type | 0 | 0 | 0 | 0 | no equivalent | high |
 | Other | tailrec_annotation | 12 | 0 | 0 | 12 | loop rewrite (no guaranteed TCO in C#) | medium |
