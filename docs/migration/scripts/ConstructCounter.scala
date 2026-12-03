@@ -104,6 +104,9 @@ object ConstructCounter {
     "xml_literal"
   )
 
+  val BuiltinTypes = Set("String", "Int", "Long", "Short", "Byte", "Char", "Boolean", "Float", "Double",
+    "Unit", "Any", "AnyRef", "BigInt", "BigDecimal")
+
   def lastName(t: Tree): Option[String] = t match {
     case n: Term.Name        => Some(n.value)
     case n: Type.Name        => Some(n.value)
@@ -168,6 +171,8 @@ object ConstructCounter {
       def typeNames(t: Type): List[String] = t match {
         case Type.ApplyInfix(l, Type.Name("|" | "&"), r) => typeNames(l) ++ typeNames(r)
         case o: Type.Or                  => typeNames(o.lhs) ++ typeNames(o.rhs)
+        // An unqualified built-in type (`case s: String`) is the Scala type, not a same-named family member.
+        case Type.Name(n) if BuiltinTypes(n) => Nil
         case _                           => lastName(t).toList
       }
       // Types the pattern itself tests (top level of the case).

@@ -56,7 +56,7 @@ Other,var,30,0,0,30,,
 Other,varargs_splice,1,0,0,1,,
 Other,variance_annotation,1,0,0,1,,
 Other,xml_literal,0,0,0,0,XElement construction,low
-Pattern matching,case_on_sealed_family_member,1026,0,36,1062,type/positional pattern on record,high
+Pattern matching,case_on_sealed_family_member,1023,0,36,1059,type/positional pattern on record,high
 Pattern matching,custom_extractor_unapply,0,0,0,0,Deconstruct method,medium
 Pattern matching,extractor_pattern,1177,42,18,1237,positional pattern (Deconstruct),medium
 Pattern matching,match_case_clause,2354,27,108,2489,switch arm,medium

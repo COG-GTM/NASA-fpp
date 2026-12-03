@@ -22,7 +22,7 @@ The same data is in CSV next to this file:
 <!-- END GENERATED: findings -->
 
 <!-- BEGIN GENERATED: provenance -->
-- Commit analysed: `8cd61bc95970d12e36c10374c5f0d373f4188045`
+- Commit analysed: `c5cf43ec7fc51550c5fc5088c661d595aa562ad6`
 - sbt projects reported by `sbt projects`: `fpp`, `lib`, `root`
 - Tools: sbt 1.10.11, cloc 1.90, git 2.34.1, scalameta 4.9.9 (Scala 3 dialect)
 <!-- END GENERATED: provenance -->
@@ -125,7 +125,7 @@ The same data is in CSV next to this file:
 | Other | tuple_literal | 470 | 164 | 1 | 635 | ValueTuple | low |
 | Other | union_type | 11 | 0 | 0 | 11 | no equivalent (C# has no union types) | high |
 | Other | xml_literal | 0 | 0 | 0 | 0 | XElement construction | low |
-| Pattern matching | case_on_sealed_family_member | 1026 | 0 | 36 | 1062 | type/positional pattern on record | high |
+| Pattern matching | case_on_sealed_family_member | 1023 | 0 | 36 | 1059 | type/positional pattern on record | high |
 | Pattern matching | custom_extractor_unapply | 0 | 0 | 0 | 0 | Deconstruct method | medium |
 | Pattern matching | extractor_pattern | 1177 | 42 | 18 | 1237 | positional pattern (Deconstruct) | medium |
 | Pattern matching | match_case_clause | 2354 | 27 | 108 | 2489 | switch arm | medium |
