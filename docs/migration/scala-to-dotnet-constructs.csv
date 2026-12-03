@@ -56,12 +56,12 @@ Other,var,30,0,0,30,,
 Other,varargs_splice,1,0,0,1,,
 Other,variance_annotation,1,0,0,1,,
 Other,xml_literal,0,0,0,0,XElement construction,low
-Pattern matching,case_on_sealed_family_member,1021,0,36,1057,type/positional pattern on record,high
+Pattern matching,case_on_sealed_family_member,1108,0,36,1144,type/positional pattern on record,high
 Pattern matching,custom_extractor_unapply,0,0,0,0,Deconstruct method,medium
 Pattern matching,extractor_pattern,962,36,18,1016,positional pattern (Deconstruct),medium
 Pattern matching,match_case_clause,2354,27,108,2489,switch arm,medium
 Pattern matching,match_expression,786,13,38,837,switch expression,medium
-Pattern matching,match_on_sealed_family,313,0,8,321,switch on record hierarchy (no compiler exhaustiveness check),high
+Pattern matching,match_on_sealed_family,368,0,8,376,switch on record hierarchy (no compiler exhaustiveness check),high
 Pattern matching,partial_function_literal,271,0,1,272,lambda + switch expression,medium
 Sealed ADTs,case_class,573,0,13,586,record / record struct,low
 Sealed ADTs,case_object,174,0,2,176,singleton record or enum member,low

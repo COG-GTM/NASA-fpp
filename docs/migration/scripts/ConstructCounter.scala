@@ -165,7 +165,8 @@ object ConstructCounter {
       val importFiles = mutable.Map[String, Set[String]]().withDefaultValue(Set.empty)
 
       def patTargets(p: Pat): List[String] = p match {
-        case Pat.Extract(fun, _)        => lastName(fun).toList
+        case e: Pat.Extract             => lastName(e.fun).toList ++ e.argClause.values.flatMap(patTargets)
+        case t: Pat.Tuple               => t.args.flatMap(patTargets)
         case Pat.Typed(_, tpe)          => lastName(tpe).toList
         case Pat.Bind(_, inner)         => patTargets(inner)
         case Pat.Alternative(l, r)      => patTargets(l) ++ patTargets(r)

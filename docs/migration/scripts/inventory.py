@@ -86,13 +86,13 @@ DOTNET = {
                       "Scala 2.13 stdlib, required by scala3-library."),
     "scalatest": ("xUnit + FluentAssertions", "direct", "AnyFlatSpec-style specs -> [Fact]/[Theory]."),
     "scalactic": ("FluentAssertions", "direct", "Transitive via scalatest."),
-    "sbt-assembly": ("dotnet publish -p:PublishSingleFile=true", "direct", "Build plugin (fat jar)."),
+    "sbt-assembly": ("dotnet publish -p:PublishSingleFile=true", "direct", "Build plugin (project/assembly.sbt), enabled on fpp to build the fat jar."),
 }
 SCALATEST_MODULE = re.compile(r"^scalatest-")
 IMPORT_TO_ARTIFACT = [
     ("io.circe.generic", "circe-generic"), ("io.circe.parser", "circe-parser"),
     ("io.circe", "circe-core"), ("scopt", "scopt"), ("scala.util.parsing", "scala-parser-combinators"),
-    ("scala.xml", "scala-xml"), ("org.scalatest", "scalatest"), ("cats", "cats-core"),
+    ("scala.xml", "scala-xml"), ("org.scalatest.wordspec", "scalatest-wordspec"), ("org.scalatest", "scalatest"), ("cats", "cats-core"),
 ]
 
 # C# guidance per construct (shown in the doc next to the scalameta counts).
@@ -298,6 +298,8 @@ def blame_file(path):
 
 
 def git_blame(ids, files):
+    in_head = set(run(["git", "ls-tree", "-r", "--name-only", "HEAD", "--", *files]).splitlines()) if files else set()
+    files = [f for f in files if f in in_head]
     lines = Counter()
     with ThreadPoolExecutor(max_workers=8) as pool:
         for mails in pool.map(blame_file, files):
@@ -367,14 +369,14 @@ def main():
             scala_sets[m["module"] + "-test"] = test_scala
         proj = m["sbt_project"]
         direct = [d for d in direct_by_proj.get(proj, []) if not d.startswith("org.scala-lang:scala3-library")]
-        if proj == "root":
+        if proj == "fpp":
             direct += [d.split(" ")[0] for d in plugin_deps if ":scala-library:" not in d]
         langs = {k: v["code"] for k, v in loc_all.items() if k != "SUM"}
         module_rows.append({
             "module": m["module"],
             "sbt_project": proj or "(not an sbt project)",
             "base_dir": m["base_dir"],
-            "depends_on_projects": {"root": "aggregates: lib, fpp", "fpp": "lib"}.get(proj, ""),
+            "depends_on_projects": {"root": "aggregates: lib, fpp (no sources; inherits shared libraryDependencies)", "fpp": "lib"}.get(proj, ""),
             "tracked_files": len(all_files),
             "code_loc_all_languages": loc_all.get("SUM", {}).get("code", 0),
             "scala_files_main": loc_main.get("nFiles", 0),
@@ -418,7 +420,7 @@ def main():
         if a == "scala-library":
             continue
         lib_rows[(g, a)] = {"group": g, "artifact": a, "version": v, "scopes": {"sbt plugin"},
-                            "modules": {"root"}, "pulled_in_by": set()}
+                            "modules": {"fpp"}, "pulled_in_by": set()}
 
     def artifact_of(ref):
         return next((a for pre, a in IMPORT_TO_ARTIFACT if ref == pre or ref.startswith(pre + ".")), None)

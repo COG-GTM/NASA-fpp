@@ -17,12 +17,12 @@ The same data is in CSV next to this file:
 - **3 sbt projects** (`fpp`, `lib`, `root`). `lib` holds 236 of the 249 main Scala files and 35,344 of the 36,517 main Scala LOC; `fpp` has 13 files / 1,173 LOC. Top `lib` owner by current lines: Rob Bocchino (28272, 64%).
 - **7 direct libraries + 1 sbt plugin (`sbt-assembly`)**, resolving to 28 artifacts. "No equivalent": `scala3-library`, `cats-core`, `cats-kernel`. Partial fits: `circe-core`, `circe-generic`, `scala-parser-combinators`. Unmapped: none.
 - **Futures / effects: 0** references in total (`Future`/`ExecutionContext`/`scala.concurrent`, Cats Effect/ZIO/Akka/Monix).
-- **ADTs and monadic code**: 83 sealed traits (782 sealed-family declarations), 321 `match` expressions on a sealed family, 420 `for`/`yield` and 415 `Result` alias references. C# has no exhaustiveness check over record hierarchies and no `for` over `Either`.
+- **ADTs and monadic code**: 83 sealed traits (782 sealed-family declarations), 376 `match` expressions on a sealed family, 420 `for`/`yield` and 415 `Result` alias references. C# has no exhaustiveness check over record hierarchies and no `for` over `Either`.
 - **Implicits / givens**: 92 `implicit` modifiers, 2 `using` parameter clauses, 11 explicit `using` arguments, 0 `given` definitions; 16 Circe derivation calls.
 <!-- END GENERATED: findings -->
 
 <!-- BEGIN GENERATED: provenance -->
-- Commit analysed: `d71ca99b1d3351e1369cd70089d4e50e9453af91`
+- Commit analysed: `b85dcc4ed775b70336c75e7f840106c80186a572`
 - sbt projects reported by `sbt projects`: `fpp`, `lib`, `root`
 - Tools: sbt 1.10.11, cloc 1.90, git 2.34.1, scalameta 4.9.9 (Scala 3 dialect)
 <!-- END GENERATED: provenance -->
@@ -31,7 +31,7 @@ The same data is in CSV next to this file:
 <!-- BEGIN GENERATED: modules -->
 | Module | sbt project | Base dir | Project deps | Scala files (main) | Scala LOC (main) | Scala files (test) | Scala LOC (test) | LOC all languages | Commits | Authors | Last commit |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| root | root | compiler | aggregates: lib, fpp | 0 | 0 | 0 | 0 | 35 | 37 | 5 | 2025-09-04 |
+| root | root | compiler | aggregates: lib, fpp (no sources; inherits shared libraryDependencies) | 0 | 0 | 0 | 0 | 35 | 37 | 5 | 2025-09-04 |
 | lib | lib | compiler/lib |  | 236 | 35344 | 9 | 1631 | 41223 | 2737 | 23 | 2026-01-13 |
 | fpp | fpp | compiler/tools/fpp | lib | 13 | 1173 | 0 | 0 | 1173 | 4 | 1 | 2025-09-04 |
 | fpp-tool-test-harnesses | (not an sbt project) | compiler/tools/fpp-* |  | 0 | 0 | 0 | 0 | 401442 | 2161 | 21 | 2026-01-13 |
@@ -53,9 +53,9 @@ The same data is in CSV next to this file:
 <!-- BEGIN GENERATED: module-libs -->
 | Module | Direct compile/plugin libraries | Direct test libraries | Resolved compile artifacts | Resolved test artifacts |
 |---|---|---|---|---|
-| root | com.github.scopt:scopt:4.0.1; io.circe:circe-core:0.14.3; io.circe:circe-generic:0.14.3; io.circe:circe-parser:0.14.3; org.scala-lang.modules:scala-parser-combinators:2.1.1; org.scala-lang.modules:scala-xml:2.1.0; com.eed3si9n:sbt-assembly:1.2.0 | org.scalatest:scalatest:3.2.12 | 13 | 29 |
+| root | com.github.scopt:scopt:4.0.1; io.circe:circe-core:0.14.3; io.circe:circe-generic:0.14.3; io.circe:circe-parser:0.14.3; org.scala-lang.modules:scala-parser-combinators:2.1.1; org.scala-lang.modules:scala-xml:2.1.0 | org.scalatest:scalatest:3.2.12 | 13 | 29 |
 | lib | com.github.scopt:scopt:4.0.1; io.circe:circe-core:0.14.3; io.circe:circe-generic:0.14.3; io.circe:circe-parser:0.14.3; org.scala-lang.modules:scala-parser-combinators:2.1.1; org.scala-lang.modules:scala-xml:2.1.0 | org.scalatest:scalatest:3.2.12 | 13 | 29 |
-| fpp | com.github.scopt:scopt:4.0.1; io.circe:circe-core:0.14.3; io.circe:circe-generic:0.14.3; io.circe:circe-parser:0.14.3; org.scala-lang.modules:scala-parser-combinators:2.1.1; org.scala-lang.modules:scala-xml:2.1.0 | org.scalatest:scalatest:3.2.12 | 14 | 30 |
+| fpp | com.github.scopt:scopt:4.0.1; io.circe:circe-core:0.14.3; io.circe:circe-generic:0.14.3; io.circe:circe-parser:0.14.3; org.scala-lang.modules:scala-parser-combinators:2.1.1; org.scala-lang.modules:scala-xml:2.1.0; com.eed3si9n:sbt-assembly:1.2.0 | org.scalatest:scalatest:3.2.12 | 14 | 30 |
 | fpp-tool-test-harnesses |  |  |  |  |
 | python-launcher |  |  |  |  |
 <!-- END GENERATED: module-libs -->
@@ -72,7 +72,7 @@ The same data is in CSV next to this file:
 | scala3-library | 3.1.3 | direct | compile; test | circe-core; circe-generic; circe-parser; scala-parser-combinators; scala-xml; scalatest; scopt |  | no equivalent (language runtime; BCL + System.Collections.Immutable cover the collections) | no equivalent |
 | scala-parser-combinators | 2.1.1 | direct | compile; test |  | lib:8 | Pidgin or Superpower (NuGet) | partial |
 | scala-xml | 2.1.0 | direct | compile; test | scalatest | lib:6 | System.Xml.Linq (LINQ to XML) | direct |
-| scalatest | 3.2.12 | direct | test |  | lib-test:5 | xUnit + FluentAssertions | direct |
+| scalatest | 3.2.12 | direct | test |  |  | xUnit + FluentAssertions | direct |
 | circe-jawn | 0.14.3 | transitive | compile; test | circe-parser |  | System.Text.Json (Utf8JsonReader) | direct |
 | circe-numbers | 0.14.3 | transitive | compile; test | circe-core; circe-generic; circe-parser |  | System.Decimal / System.Numerics.BigInteger | direct |
 | scalactic | 3.2.12 | transitive | test | scalatest |  | FluentAssertions | direct |
@@ -89,7 +89,7 @@ The same data is in CSV next to this file:
 | scalatest-propspec | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct |
 | scalatest-refspec | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct |
 | scalatest-shouldmatchers | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct |
-| scalatest-wordspec | 3.2.12 | transitive | test | scalatest |  | xUnit + FluentAssertions | direct |
+| scalatest-wordspec | 3.2.12 | transitive | test | scalatest | lib-test:5 | xUnit + FluentAssertions | direct |
 | cats-core | 2.8.0 | transitive | compile; test | circe-core; circe-generic; circe-parser |  | no equivalent (LanguageExt.Core is the nearest third-party option) | no equivalent |
 | cats-kernel | 2.8.0 | transitive | compile; test | circe-core; circe-generic; circe-parser |  | no equivalent (LanguageExt.Core is the nearest third-party option) | no equivalent |
 | jawn-parser | 1.4.0 | transitive | compile; test | circe-parser |  | System.Text.Json (Utf8JsonReader) | direct |
@@ -125,12 +125,12 @@ The same data is in CSV next to this file:
 | Other | tuple_literal | 470 | 164 | 1 | 635 | ValueTuple | low |
 | Other | union_type | 0 | 0 | 0 | 0 | no equivalent (C# has no union types) | high |
 | Other | xml_literal | 0 | 0 | 0 | 0 | XElement construction | low |
-| Pattern matching | case_on_sealed_family_member | 1021 | 0 | 36 | 1057 | type/positional pattern on record | high |
+| Pattern matching | case_on_sealed_family_member | 1108 | 0 | 36 | 1144 | type/positional pattern on record | high |
 | Pattern matching | custom_extractor_unapply | 0 | 0 | 0 | 0 | Deconstruct method | medium |
 | Pattern matching | extractor_pattern | 962 | 36 | 18 | 1016 | positional pattern (Deconstruct) | medium |
 | Pattern matching | match_case_clause | 2354 | 27 | 108 | 2489 | switch arm | medium |
 | Pattern matching | match_expression | 786 | 13 | 38 | 837 | switch expression | medium |
-| Pattern matching | match_on_sealed_family | 313 | 0 | 8 | 321 | switch on record hierarchy (no compiler exhaustiveness check) | high |
+| Pattern matching | match_on_sealed_family | 368 | 0 | 8 | 376 | switch on record hierarchy (no compiler exhaustiveness check) | high |
 | Pattern matching | partial_function_literal | 271 | 0 | 1 | 272 | lambda + switch expression | medium |
 | Sealed ADTs | case_class | 573 | 0 | 13 | 586 | record / record struct | low |
 | Sealed ADTs | case_object | 174 | 0 | 2 | 176 | singleton record or enum member | low |
@@ -204,7 +204,7 @@ The same data is in CSV next to this file:
   `settings`) but has no sources. `build.sbt` declares `scala3-library` 3.1.2; eviction resolves it to 3.1.3.
   "Files importing" = Scala files with at least one `import` of that library's packages (scalameta).
 - **Constructs.** `ConstructCounter.scala` parses every main/test Scala file with scalameta's Scala 3 dialect
-  (258 files, 0 parse failures) and counts AST nodes, so string or comment matches are excluded.
+  (file and parse-failure counts are the `files_parsed` / `files_parse_failed` rows above) and counts AST nodes, so string or comment matches are excluded.
   `match_on_sealed_family` = a `match` whose case patterns name a type from a sealed family defined anywhere in the
   codebase (families are resolved across modules, so `fpp` matches on `lib` types count). Names are matched by simple
   name (syntax only, no type resolution); `sealed_family_types` counts declarations that are sealed or extend a sealed-family type.
