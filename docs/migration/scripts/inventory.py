@@ -57,11 +57,11 @@ MODULES = [
     {"module": "fpp", "sbt_project": "fpp", "base_dir": "compiler/tools/fpp",
      "paths": ["compiler/tools/fpp"], "main": ["compiler/tools/fpp/src/main"],
      "test": [], "blame": None,
-     # Each CLI lived in compiler/tools/fpp-<tool>/src before it moved into compiler/tools/fpp.
-     "history_paths": ["compiler/tools/fpp", ":(glob)compiler/tools/fpp-*/src/**"]},
+     # Each CLI lived in compiler/tools/fpp-<tool>/{src,build.sbt} before it moved into compiler/tools/fpp.
+     "history_paths": ["compiler/tools/fpp", ":(glob)compiler/tools/fpp-*/src/**", ":(glob)compiler/tools/fpp-*/build.sbt"]},
     {"module": "fpp-tool-test-harnesses", "sbt_project": "", "base_dir": "compiler/tools/fpp-*",
      "paths": ["compiler/tools"], "exclude": ["compiler/tools/fpp/"], "main": [], "test": [],
-     "blame": None, "history_exclude": [r"compiler/tools/fpp/", r"compiler/tools/fpp-[^/]+/src/"]},
+     "blame": None, "history_exclude": [r"compiler/tools/fpp/", r"compiler/tools/fpp-[^/]+/src/", r"compiler/tools/fpp-[^/]+/build\.sbt$"]},
     {"module": "python-launcher", "sbt_project": "", "base_dir": "python",
      "paths": ["python"], "main": [], "test": [], "blame": None},
 ]

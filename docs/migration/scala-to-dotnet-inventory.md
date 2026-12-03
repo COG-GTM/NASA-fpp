@@ -22,7 +22,7 @@ The same data is in CSV next to this file:
 <!-- END GENERATED: findings -->
 
 <!-- BEGIN GENERATED: provenance -->
-- Commit analysed: `5df523a829640f28e616646ed9f770644d89496d`
+- Commit analysed: `c8685d33a15e432f168f2afc72d9a9e1ea0f2315`
 - sbt projects reported by `sbt projects`: `fpp`, `lib`, `root`
 - Tools: sbt 1.10.11, cloc 1.90, git 2.34.1, scalameta 4.9.9 (Scala 3 dialect)
 <!-- END GENERATED: provenance -->
@@ -33,8 +33,8 @@ The same data is in CSV next to this file:
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | root | root | compiler | aggregates: lib, fpp (no sources; inherits shared libraryDependencies) | 0 | 0 | 0 | 0 | 35 | 37 | 5 | 2025-09-04 |
 | lib | lib | compiler/lib |  | 236 | 35344 | 9 | 1631 | 41223 | 2737 | 23 | 2026-01-13 |
-| fpp | fpp | compiler/tools/fpp | lib | 13 | 1173 | 0 | 0 | 1173 | 169 | 7 | 2025-10-21 |
-| fpp-tool-test-harnesses | (not an sbt project) | compiler/tools/fpp-* | fpp (runs the installed fpp-* CLI wrappers) | 0 | 0 | 0 | 0 | 401442 | 2035 | 20 | 2026-01-13 |
+| fpp | fpp | compiler/tools/fpp | lib | 13 | 1173 | 0 | 0 | 1173 | 171 | 7 | 2025-10-21 |
+| fpp-tool-test-harnesses | (not an sbt project) | compiler/tools/fpp-* | fpp (runs the installed fpp-* CLI wrappers) | 0 | 0 | 0 | 0 | 401442 | 2023 | 20 | 2026-01-13 |
 | python-launcher | (not an sbt project) | python | fpp (packaged binary or JAR) | 0 | 0 | 0 | 0 | 24 | 1 | 1 | 2025-10-08 |
 <!-- END GENERATED: modules -->
 
@@ -44,8 +44,8 @@ The same data is in CSV next to this file:
 |---|---|---|
 | root | Rob Bocchino (25, 68%); Elliot Fayman (5, 14%); Nicolas Rouquette (3, 8%) | Rob Bocchino (31, 72%); Elliot Fayman (4, 9%); Andrei Tumbar (3, 7%) |
 | lib | Rob Bocchino (2014, 74%); Tiffany Chieu (202, 7%); Justine West (119, 4%) | Rob Bocchino (28272, 64%); Tiffany Chieu (7954, 18%); Andrei Tumbar (3856, 9%) |
-| fpp | Rob Bocchino (106, 63%); Elliot Fayman (27, 16%); Justine West (13, 8%) | Rob Bocchino (885, 68%); Justine West (193, 15%); Andrei Tumbar (111, 8%) |
-| fpp-tool-test-harnesses | Rob Bocchino (1479, 73%); Andrei Tumbar (116, 6%); Justine West (110, 5%) |  |
+| fpp | Rob Bocchino (108, 63%); Elliot Fayman (27, 16%); Justine West (13, 8%) | Rob Bocchino (885, 68%); Justine West (193, 15%); Andrei Tumbar (111, 8%) |
+| fpp-tool-test-harnesses | Rob Bocchino (1467, 73%); Andrei Tumbar (116, 6%); Justine West (110, 5%) |  |
 | python-launcher | M Starch (1, 100%) |  |
 <!-- END GENERATED: owners -->
 
